@@ -3,7 +3,7 @@
 The European Commission provides detailed statistics on the EU and candidate countries as part of Eurostat (http://ec.europa.eu/eurostat).
 
 The linked-eurostat wrapper provides the raw Eurostat data as Linked Data (http://en.wikipedia.org/wiki/Linked_Data).
-The wrapper is online at http://estatwrap.ontologycentral.com/.
+The wrapper is online at https://wunderfacts.com/eurostat/ (formerly estatwrap.ontologycentral.com, now deactivated).
 
 ## Build
 

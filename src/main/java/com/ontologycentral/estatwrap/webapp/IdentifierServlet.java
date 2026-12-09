@@ -16,7 +16,7 @@ public class IdentifierServlet extends HttpServlet {
     public void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (req.getServerName().contains("estatwrap.appspot.com")) {
             try {
-                URI re = new URI("http://estatwrap.ontologycentral.com/" + req.getRequestURI());
+                URI re = new URI("https://wunderfacts.com" + req.getRequestURI());
                 re = re.normalize();
                 resp.sendRedirect(re.toString());
             } catch (URISyntaxException e) {

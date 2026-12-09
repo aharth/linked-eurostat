@@ -43,7 +43,7 @@
       <!-- RSS 1.0 Channel -->
       <rss:channel rdf:about="">
         <rss:title>Linked Eurostat Updates</rss:title>
-        <rss:link>https://estatwrap.ontologycentral.com/</rss:link>
+        <rss:link>https://wunderfacts.com/eurostat/</rss:link>
         <rss:description>RSS feed of recent Eurostat dataset update events</rss:description>
         <dc:language>en</dc:language>
         <dc:creator>Linked Eurostat</dc:creator>
@@ -124,7 +124,7 @@
 
       <rss:title><xsl:value-of select="description"/></rss:title>
       <rss:link>
-        <xsl:value-of select="concat('https://estatwrap.ontologycentral.com/df/', $datasetId)"/>
+        <xsl:value-of select="concat('https://wunderfacts.com/eurostat/df/', $datasetId)"/>
       </rss:link>
       <rss:description>
         <xsl:choose>

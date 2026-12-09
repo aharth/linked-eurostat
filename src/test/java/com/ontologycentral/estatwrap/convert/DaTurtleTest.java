@@ -84,6 +84,7 @@ public class DaTurtleTest {
         String ttl = turtle();
         assertFalse(ttl.contains("estatwrap.example"));
         assertFalse(ttl.contains("estatwrap.ontologycentral.com"));
+        assertFalse(ttl.contains("wunderfacts.com"));
         Model m = parse(ttl, DOC);
         assertTrue(m.contains(m.getResource(DOC), m.getProperty("http://www.w3.org/2000/01/rdf-schema#seeAlso"),
                 m.getResource("https://estatwrap.example/toc.rdf")));

@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026-12-09] Moved to wunderfacts.com/eurostat
+
+- **estatwrap.ontologycentral.com is deactivated**; the wrapper now runs at
+  `https://wunderfacts.com/eurostat/`. Every hard-coded absolute link to the old
+  host now points there: the `BASE` of the example SPARQL queries (page, `/sparql`
+  form, `vis/`), the YASGUI endpoint links, the "via estatwrap" footer links, the
+  RSS `rss:link`s in `/feed.rdf`, and the legacy `estatwrap.appspot.com`
+  redirects. README and `links.md` updated. Commented-out legacy query strings
+  were left alone.
+- Dropped two namespace declarations no output used: `cop:`
+  (`ontologycentral.com/copernicus/ns#`, in `toc-html.xsl`, `toc-rdf.xsl`) and
+  `gaap:` (`edgarwrap.ontologycentral.com/vocab/us-gaap#`, in `df2rdf.xsl`).
+- The wrapper's own terms (`ds/{id}#…`, `#measure-OBS_VALUE`, `#code-…`) were
+  already relative, so they now resolve under the new host unchanged. The bot
+  URI `https://ontologycentral.com/bot#s` stays, as in the rest of the family.
+- Tests: `UpstreamHealthTest` takes a wunderfacts URL as its `self` case;
+  `DaTurtleTest` also checks that `wunderfacts.com` never appears in the output.
+
 ## [2026-12-09] SPARQL limited to 20 queries a day; rate limiter brought in line with the family
 
 - **20 SPARQL queries per day per address**, on top of the 50 requests per 10

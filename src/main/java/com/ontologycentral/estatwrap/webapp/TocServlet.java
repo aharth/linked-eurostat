@@ -32,7 +32,7 @@ public class TocServlet extends HttpServlet {
         // Handle appspot redirect
         if (req.getServerName().contains("estatwrap.appspot.com")) {
             try {
-                URI re = new URI("http://estatwrap.ontologycentral.com/" + req.getRequestURI());
+                URI re = new URI("https://wunderfacts.com" + req.getRequestURI());
                 re = re.normalize();
                 resp.sendRedirect(re.toString());
             } catch (URISyntaxException e) {

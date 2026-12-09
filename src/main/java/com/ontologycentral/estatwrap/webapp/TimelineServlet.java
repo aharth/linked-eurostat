@@ -21,7 +21,7 @@ public class TimelineServlet extends HttpServlet {
     public void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (req.getServerName().contains("estatwrap.appspot.com")) {
             try {
-                URI re = new URI("http://estatwrap.ontologycentral.com/" + req.getRequestURI());
+                URI re = new URI("https://wunderfacts.com" + req.getRequestURI());
                 re = re.normalize();
                 resp.sendRedirect(re.toString());
             } catch (URISyntaxException e) {
@@ -140,7 +140,7 @@ public class TimelineServlet extends HttpServlet {
 
             ch.writeCharacters(" via ");
             ch.writeStartElement("a");
-            ch.writeAttribute("href", "http://estatwrap.ontologycentral.com/");
+            ch.writeAttribute("href", "https://wunderfacts.com/eurostat/");
             ch.writeCharacters("estatwrap");
             ch.writeEndElement();
 

@@ -6,7 +6,6 @@
    xmlns:dcterms="http://purl.org/dc/terms/"
    xmlns:ical="http://www.w3.org/2002/12/cal/ical#"
    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
-   xmlns:gaap="http://edgarwrap.ontologycentral.com/vocab/us-gaap#"
    xmlns:sdmx-measure="http://purl.org/linked-data/sdmx/2009/measure#"
    xmlns:qb="http://purl.org/linked-data/cube#"
    xmlns:skos="http://www.w3.org/2004/02/skos/core#"

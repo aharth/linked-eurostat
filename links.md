@@ -143,6 +143,6 @@ The system implements bidirectional FOAF linking to connect internal RDF resourc
 - **Bidirectional linking**: All `*2rdf.xsl` files (ds, cs, cl, df, dc)
 - **External homepage links**: `Da.java` conversion class
 - **Download page links**: `toc-rdf.xsl`, `codelists-rdf.xsl`
-- **Service homepage**: All transformation files link to `http://estatwrap.ontologycentral.com/`
+- **Service homepage**: All transformation files link to `https://wunderfacts.com/eurostat/`
 
 This creates a comprehensive web of references connecting internal RDF resources to their external Eurostat sources and related pages.

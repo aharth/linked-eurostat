@@ -23,7 +23,7 @@ public class PageServlet extends HttpServlet {
     public void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (req.getServerName().contains("estatwrap.appspot.com")) {
             try {
-                URI re = new URI("http://estatwrap.ontologycentral.com/" + req.getRequestURI());
+                URI re = new URI("https://wunderfacts.com" + req.getRequestURI());
                 re = re.normalize();
                 resp.sendRedirect(re.toString());
             } catch (URISyntaxException e) {
@@ -108,7 +108,7 @@ public class PageServlet extends HttpServlet {
             ch.writeEndElement();
 
             String query =
-                    "BASE <https://estatwrap.ontologycentral.com/>\nPREFIX dim: <ds/" + id + "#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX qb: <http://purl.org/linked-data/cube#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT ?time ?value ?geo\nFROM <da/"
+                    "BASE <https://wunderfacts.com/eurostat/>\nPREFIX dim: <ds/" + id + "#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX qb: <http://purl.org/linked-data/cube#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT ?time ?value ?geo\nFROM <da/"
                             + id
                             + ">\nFROM <cl/geo>\nWHERE {\n\t?obs qb:dataSet <da/"
                             + id
@@ -256,7 +256,7 @@ public class PageServlet extends HttpServlet {
 
             ch.writeStartElement("p");
             ch.writeStartElement("a");
-            ch.writeAttribute("href", "https://yasgui.triply.cc/#query=" + URLEncoder.encode(query, "utf-8") + "&endpoint=" + URLEncoder.encode("https://estatwrap.ontologycentral.com/sparql", "utf-8"));
+            ch.writeAttribute("href", "https://yasgui.triply.cc/#query=" + URLEncoder.encode(query, "utf-8") + "&endpoint=" + URLEncoder.encode("https://wunderfacts.com/eurostat/sparql", "utf-8"));
             ch.writeAttribute("target", "_blank");
             ch.writeCharacters("Open in YASGUI");
             ch.writeEndElement();
@@ -299,7 +299,7 @@ public class PageServlet extends HttpServlet {
             ch.writeStartElement("div");
 
             String dsdquery =
-                    "BASE <https://estatwrap.ontologycentral.com/>\n"
+                    "BASE <https://wunderfacts.com/eurostat/>\n"
                             + "PREFIX qb: <http://purl.org/linked-data/cube#>\n"
                             + "SELECT *\n"
                             + "FROM <ds/"
@@ -326,7 +326,7 @@ public class PageServlet extends HttpServlet {
 
             ch.writeStartElement("p");
             ch.writeStartElement("a");
-            ch.writeAttribute("href", "https://yasgui.triply.cc/#query=" + URLEncoder.encode(dsdquery, "utf-8") + "&endpoint=" + URLEncoder.encode("https://estatwrap.ontologycentral.com/sparql", "utf-8"));
+            ch.writeAttribute("href", "https://yasgui.triply.cc/#query=" + URLEncoder.encode(dsdquery, "utf-8") + "&endpoint=" + URLEncoder.encode("https://wunderfacts.com/eurostat/sparql", "utf-8"));
             ch.writeAttribute("target", "_blank");
             ch.writeCharacters("Open in YASGUI");
             ch.writeEndElement();
@@ -381,7 +381,7 @@ public class PageServlet extends HttpServlet {
 
             ch.writeCharacters(" via ");
             ch.writeStartElement("a");
-            ch.writeAttribute("href", "http://estatwrap.ontologycentral.com/");
+            ch.writeAttribute("href", "https://wunderfacts.com/eurostat/");
             ch.writeCharacters("estatwrap");
             ch.writeEndElement();
 

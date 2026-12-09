@@ -16,7 +16,7 @@ public class UpstreamHealthTest {
         assertEquals("structure", UpstreamHealth.kindOf(E + "sdmx/3.0/structure/codelist/ESTAT/GEO"));
         assertEquals("catalogue", UpstreamHealth.kindOf(E + "catalogue/toc/xml"));
         assertEquals("catalogue", UpstreamHealth.kindOf(E + "files/inventory?type=codelist"));
-        assertEquals("self", UpstreamHealth.kindOf("https://estatwrap.ontologycentral.com/da/tag00038"));
+        assertEquals("self", UpstreamHealth.kindOf("https://wunderfacts.com/eurostat/da/tag00038"));
     }
 
     @Test
