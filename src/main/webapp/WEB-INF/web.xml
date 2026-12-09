@@ -5,9 +5,14 @@ xmlns:web="https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
 xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
 		    https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd" version="6.0">
   <display-name>Linked Eurostat</display-name>
-  <!-- Comma-separated bypass keys (RateLimitFilter). Injected from
-       ~/.m2/settings.xml at package time; the environment variable takes
-       precedence. Never hardcode a value here. -->
+  <!-- RateLimitFilter bypass keys. Injected from ~/.m2/settings.xml at package
+       time, see pom.xml. Never hardcode a value here.
+       keys-dir: shared directory of self-issued keys; empty disables it.
+       api-keys: legacy static comma-separated bypass keys. -->
+  <context-param>
+    <param-name>keys-dir</param-name>
+    <param-value>${keys.dir}</param-value>
+  </context-param>
   <context-param>
     <param-name>api-keys</param-name>
     <param-value>${api.keys}</param-value>
@@ -27,21 +32,11 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
     <filter-name>ratelimit</filter-name>
     <filter-class>com.ontologycentral.estatwrap.webapp.RateLimitFilter</filter-class>
   </filter>
+  <!-- On /*: every route is limited, new ones too. Packaged files and the
+       servlets in RateLimitFilter.FREE (status) are not counted. -->
   <filter-mapping>
     <filter-name>ratelimit</filter-name>
-    <servlet-name>id</servlet-name>
-    <servlet-name>page</servlet-name>
-    <servlet-name>timeline</servlet-name>
-    <servlet-name>cs</servlet-name>
-    <servlet-name>ds</servlet-name>
-    <servlet-name>df</servlet-name>
-    <servlet-name>dc</servlet-name>
-    <servlet-name>cl</servlet-name>
-    <servlet-name>da</servlet-name>
-    <servlet-name>feed</servlet-name>
-    <servlet-name>toc</servlet-name>
-    <servlet-name>codelists</servlet-name>
-    <servlet-name>sparql</servlet-name>
+    <url-pattern>/*</url-pattern>
     <dispatcher>REQUEST</dispatcher>
   </filter-mapping>
 
@@ -182,7 +177,7 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
 		<url-pattern>/sparql</url-pattern>
 	</servlet-mapping>
 
-	<!-- not rate-limited: reports only what was seen, never calls Eurostat, safe to poll -->
+	<!-- not rate-limited (RateLimitFilter.FREE): reports only what was seen, never calls Eurostat, safe to poll -->
 	<servlet-mapping>
 		<servlet-name>status</servlet-name>
 		<url-pattern>/status</url-pattern>

@@ -17,8 +17,12 @@
 
     <!--
       Rate-limit bypass keys, injected into web.xml at package time. EMPTY here
-      and never set in this file; the real value lives in ~/.m2/settings.xml.
+      and never set in this file; the real values live in ~/.m2/settings.xml.
+        keys.dir   shared directory of self-issued keys (<sha256>.json, written
+                   by the Wunderfacts account service)
+        api.keys   legacy static comma-separated bypass keys
     -->
+    <keys.dir></keys.dir>
     <api.keys></api.keys>
   </properties>
   
@@ -85,7 +89,7 @@
         <artifactId>maven-war-plugin</artifactId>
 	<version>3.4.0</version>
         <configuration>
-          <!-- Resolves ${api.keys} in web.xml at package time. -->
+          <!-- Resolves ${keys.dir}, ${api.keys} in web.xml at package time. -->
           <filteringDeploymentDescriptors>true</filteringDeploymentDescriptors>
         </configuration>
 	<executions>

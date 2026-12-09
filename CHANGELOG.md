@@ -1,5 +1,32 @@
 # Changelog
 
+## [2026-12-09] SPARQL limited to 20 queries a day; rate limiter brought in line with the family
+
+- **20 SPARQL queries per day per address**, on top of the 50 requests per 10
+  minutes. Bots sending SPARQL queries were most of the traffic, and each query
+  fetches its `FROM` graphs from Eurostat through this wrapper. Only a request
+  with `query` counts; the empty form does not. Tokens come back one at a time
+  (one every 72 minutes), not all at midnight. Exempt ranges and bearer keys skip
+  this limit as they skip the other one.
+- **Client IP is the LAST `X-Forwarded-For` value** (family checklist, "Loopback
+  IS exempt"; `lastForwarded` as in linked-dwd). Taking the first value let any
+  client send a fresh address on every request for a fresh budget, or claim an
+  exempt range with `X-Forwarded-For: 131.188.0.1`.
+- **Every 429 carries `Retry-After`**, the seconds until the next token is back.
+- **Counters expire** after one idle window (Caffeine, at most 100,000 addresses
+  per limit). The map used to grow with every address ever seen.
+- **Self-issued keys** (`keys-dir`, from `keys.dir` in `~/.m2/settings.xml`): a
+  bearer key whose `<sha256-hex(key)>.json` exists there and names a principal
+  lifts the per-address limits, as in linked-dwd, but gets **500 SPARQL queries
+  per day, counted per key** (anyone with a WebID login can issue one, so
+  unlimited SPARQL would undo the 20-a-day limit). Static `api-keys`, the exempt
+  ranges and loopback stay uncounted. The `ESTATWRAP_API_KEYS` environment
+  variable is gone (family checklist).
+- **Limiter mapped on `/*`** instead of a list of servlets, so a new route is
+  limited without anyone remembering to add it. Not counted: files packaged in the
+  webapp (`isStaticFile`, from linked-gebaeudemodell) and `/status`
+  (`RateLimitFilter.FREE`). `/` stays counted.
+
 ## [2026-11-21] Valid timestamps, truncation stated, relative self-links, plain-text errors
 
 - **Timestamps:** `dcterms:date` was `2026-11-21T18:44:27+0100`, which is not an
