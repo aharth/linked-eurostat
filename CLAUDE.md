@@ -4,74 +4,87 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Linked Eurostat is a Java web application that provides Eurostat data as Linked Data/RDF. It wraps European Commission statistical data from the Eurostat portal and converts it to RDF format. The application serves data through various HTTP endpoints and provides both human-readable pages and machine-readable RDF output.
+Linked Eurostat (historically "estatwrap") is a Java web application that serves
+Eurostat's statistics as Linked Data. It fetches from Eurostat's SDMX 3.0 /
+dissemination API on each request and converts the response to RDF. It serves
+RDF and human-readable HTML, and a small SPARQL endpoint over those documents.
+
+Deployed at **https://wunderfacts.com/eurostat/** (Tomcat behind a reverse
+proxy). The old host `estatwrap.ontologycentral.com` was deactivated on
+2026-12-09 and now shows a static "Retired" page; do not link to it.
+
+It is one of the `linked-*` family: read `../linked-family/checklist.md` and
+`../linked-family/checklist-statistics.md` before changing conventions.
 
 ## Build Commands
 
-Build the project:
 ```bash
-mvn clean package war:war -DskipTests
-```
-
-Create executable JAR with dependencies:
-```bash
-mvn clean package -DskipTests
-```
-
-Run tests:
-```bash
+mvn clean package war:war -DskipTests   # WAR for Tomcat
+mvn clean package -DskipTests           # executable JAR with dependencies (CLI)
+mvn compile
 mvn test
-```
-
-Run a single test class:
-```bash
 mvn test -Dtest=TestClassName
 ```
 
-Compile without running tests:
-```bash
-mvn compile
-```
+Some tests call Eurostat (`ToCTest`, `CreateToCTest`, `TestEncoding`); the rest
+run offline, for example `mvn -o test -Dtest='DaTurtleTest,UpstreamHealthTest'`.
 
 ## Architecture
 
-### Main Components
+### Routes (`src/main/webapp/WEB-INF/web.xml`)
 
-1. **Command-Line Interface** (`Main.java`): Downloads and converts Eurostat files without truncation. Supports both data files (`.tsv.gz`) and dictionary files (`.dic`).
+| Path | Servlet | Serves |
+|---|---|---|
+| `/da/{id}` | `DaServlet` | observations (Data Cube), from SDMX 3.0 data as TSV; dimension filters passed through to Eurostat |
+| `/ds/{id}` | `DsServlet` | data structure definition |
+| `/df/{id}` | `DfServlet` | dataflow |
+| `/dc/{id}` | `DcServlet` | data constraint |
+| `/cs/{id}` | `CsServlet` | concept scheme |
+| `/cl/{id}` | `ClServlet` | code list |
+| `/toc.html`, `/toc.rdf` | `TocServlet` | Eurostat table of contents |
+| `/codelists.html`, `/codelists.rdf` | `CodelistsServlet` | codelist inventory |
+| `/feed.rdf` | `FeedServlet` | Eurostat update feed as RSS 1.0 |
+| `/sparql` | `SparqlServlet` | Jena ARQ over the `FROM` graphs, fetched back through this wrapper |
+| `/status`, `/status.json` | `StatusServlet` | what the wrapper has seen of Eurostat (`UpstreamHealth`) |
+| `/id/{id}`, `/page/{id}`, `/vis/timeline` | `IdentifierServlet`, `PageServlet`, `TimelineServlet` | HTML landing page, dataset page, old ProtoVis timeline |
 
-2. **Web Application**: Java servlets handling different types of requests:
-   - `IdentifierServlet` (`/id/*`): Handles identifier resolution
-   - `PageServlet` (`/page/*`): Serves human-readable pages
-   - `DataServlet` (`/data/*`): Serves RDF data
-   - `DictionaryServlet` (`/dic/*`): Serves dictionary data
-   - `DsdServlet` (`/dsd/*`): Serves data structure definitions
-   - `FeedServlet` (`/feed.rdf`): Serves RSS/RDF feeds
-   - `TimelineServlet` (`/vis/timeline`): Visualization endpoint
+Filters on `/*`: `CorsFilter`, then `RateLimitFilter` (per-address limits, plus
+a daily SPARQL limit; client IP is the last `X-Forwarded-For` value; bearer keys
+from `keys-dir` / `api-keys`, filled in from `~/.m2/settings.xml` at build time).
 
-3. **Conversion Layer** (`com.ontologycentral.estatwrap.convert`): Core conversion logic for transforming Eurostat data to RDF format.
+### Conversion (`com.ontologycentral.estatwrap.convert`)
 
-### Key Dependencies
+- `Da` streams observations to RDF/XML or Turtle. `MAX_ROWS` and `MAX_COLS`
+  cap the web output, and truncation is stated in the output. The CLI lifts both caps.
+- `Ds`, `Df`, `Dc`, `Cs`, `Cl`, `ToC` run Eurostat's SDMX/XML through the
+  XSLT stylesheets in `WEB-INF/*.xsl`, using Saxon-HE.
+- Upstream URLs are built in `UrlBuilder` from `ApiConstants`
+  (`https://ec.europa.eu/eurostat/api/dissemination/…`).
 
-- **Saxon-HE**: XSLT processor for XML transformations
-- **JUnit**: Testing framework
-- **Commons CLI**: Command-line parsing
-- **jakarta.servlet-api 6.0.0**: Jakarta EE web application framework (Tomcat 11+ compatible)
-- **javax.cache**: Caching API (JSR-107)
+### URIs
 
-### Data Flow
+Everything the wrapper mints is written as a relative link (`../ds/{id}#geo`,
+`#measure-OBS_VALUE`, `../toc.rdf`), so it works under any host or context path.
+Absolute `wunderfacts.com/eurostat/` URLs appear only where a relative one
+can't work:
+- the `BASE` of example SPARQL queries
+- the YASGUI endpoint link
+- `rss:link` in the feed, which RSS 1.0 treats as a literal
 
-1. Raw Eurostat data is fetched from `https://ec.europa.eu/eurostat/estat-navtree-portlet-prod/BulkDownloadListing`
-2. TSV/GZ files are decompressed and parsed
-3. Data is converted to RDF using XML streaming
-4. Output is served via web endpoints or saved to files
+`DaTurtleTest` asserts that no host name leaks into `/da` output. The bot
+User-Agent URI `https://ontologycentral.com/bot#s` stays on ontologycentral.com
+(family-wide).
+
+### CLI (`Main`)
+
+`-da`, `-ds`, `-df`, `-dc`, `-cs`, `-cl` take a dataset or codelist id; `-o`
+gives the output file (`-` for stdout). Runs without the web caps.
 
 ## Development Notes
 
-- **Java Version**: Java 17 (minimum supported for Jakarta EE and Tomcat 11)
-- **Servlet API**: Migrated from javax.servlet to jakarta.servlet for Tomcat 11 compatibility
-- Uses Maven Surefire plugin v3.5.4 for testing with `useSystemClassLoader=false`
-- Main class: `com.ontologycentral.estatwrap.Main`
-- Web app configured in `src/main/webapp/WEB-INF/web.xml` (Jakarta EE 6.0 format)
-- Static files served from `src/main/webapp/` including table of contents HTML/RDF
-- Supports both CLI mode and web application deployment
-- Tests require network connectivity to Eurostat servers, use `-DskipTests` for offline builds
+- Java 17; Jakarta Servlet 6 (Tomcat 11).
+- Key libraries: Saxon-HE (XSLT), Jena ARQ (SPARQL), Caffeine (caches,
+  rate-limit counters), Commons CLI.
+- No checkstyle in the build. Spotless is configured but only runs when invoked.
+- Surefire 3.5.4 with `useSystemClassLoader=false`.
+- Record user-visible changes in `CHANGELOG.md`.

@@ -10,7 +10,7 @@ The wrapper is online at https://wunderfacts.com/eurostat/ (formerly estatwrap.o
 To build the project, do:
 
 ```
-$ mvn clean package war:war -Dmaven.test.skip=true -Dcheckstyle.skip=true
+$ mvn clean package war:war -Dmaven.test.skip=true
 ```
 
 ## Command-line tool

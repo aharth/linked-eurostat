@@ -1,5 +1,17 @@
 # Changelog
 
+## [2026-12-09] Checkstyle removed; CLAUDE.md brought up to date
+
+- **No checkstyle in the build.** It ran Sun's default rules at `validate`
+  and never failed the build, but printed about 1,080 warnings each time
+  (80-column lines, `final` parameters, Javadoc on everything). 52 of the 63
+  `linked-*` wrappers have no checkstyle at all. The README build command
+  drops `-Dcheckstyle.skip=true`.
+- `CLAUDE.md` now describes the current wrapper: the SDMX 3.0 API, the actual
+  routes and filters, relative URIs, the new host, and which tests need the
+  network. It used to describe the old bulk-download wrapper with `/data` and
+  `/dic`.
+
 ## [2026-12-09] Moved to wunderfacts.com/eurostat
 
 - **estatwrap.ontologycentral.com is deactivated**; the wrapper now runs at
