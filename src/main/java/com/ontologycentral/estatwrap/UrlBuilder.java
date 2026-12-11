@@ -86,6 +86,32 @@ public final class UrlBuilder {
         return ApiConstants.URI_PREFIX_21 + "/data/" + id + "/?format=TSV&compressed=true";
     }
 
+    /** A Comext dataflow. */
+    public static String buildComextDataflowUrl(String id) {
+        return ApiConstants.COMEXT_PREFIX_3 + "/structure/dataflow/ESTAT/" + id;
+    }
+
+    /** A Comext data structure, in the version a dataflow names. */
+    public static String buildComextDataStructureUrl(String id, String version) {
+        return ApiConstants.COMEXT_PREFIX_3 + "/structure/datastructure/ESTAT/" + id
+                + (version == null ? "" : "/" + version);
+    }
+
+    /** A Comext code list, in the version a data structure names, or the latest for null. */
+    public static String buildComextCodeListUrl(String id, String version) {
+        return ApiConstants.COMEXT_PREFIX_3 + "/structure/codelist/ESTAT/" + id
+                + (version == null ? "" : "/" + version);
+    }
+
+    /**
+     * Comext observations as SDMX-CSV 2.0, one row per observation, restricted by dimension
+     * filters, which Eurostat applies.
+     */
+    public static String buildComextDataUrl(String id, String version, DataFilter filter) {
+        return ApiConstants.COMEXT_PREFIX_3 + "/data/dataflow/ESTAT/" + id + "/" + version
+                + "?format=csvdata&compress=false" + filter.toUpstreamQuery();
+    }
+
     /**
      * Gets the table of contents XML URL.
      *

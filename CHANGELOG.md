@@ -1,5 +1,37 @@
 # Changelog
 
+## [2026-12-11] Comext: EU trade in goods by partner and product
+
+- **New routes `/comext/da/{dataset}`, `/comext/ds/{dataset}`, `/comext/cl/{codelist}`**
+  serve Eurostat's Comext database (its own SDMX 3.0 API) as Turtle, laid out like
+  `/da`, `/ds` and `/cl`. Asked for by app-hungary to cross-check the World
+  Factbook's trade partners and commodities without UN Comtrade, whose licence
+  forbids redistribution. Comext is CC BY 4.0.
+- A data document holds one reporter's observations, selected by Comext's codes
+  (`reporter`, `partner`, `product`, `flow`, `freq`, `indicators`, `TIME_PERIOD`),
+  passed through to Eurostat. `reporter` and a `partner` or `product` are required;
+  an unknown parameter is a 400 that lists the dimensions. `level=2|4|6|8` keeps
+  product codes of that length and `TOTAL`, which Eurostat cannot select.
+- Each observation carries its period (`xsd:gYear`, `xsd:gYearMonth`), its value
+  (`xsd:decimal`, unchanged) and a unit (`sdmx-attribute:unitMeasure`) read from the
+  `indicators` code: `#unit-EUR` (`skos:exactMatch` QUDT `unit:CCY_EUR`), `#unit-100KG`,
+  `#unit-SUPPL`. A missing value gets no value triple, only a comment. The partners,
+  products and other codes used are described in the same document (`skos:notation`,
+  Comext's en/fr/de names, `rdfs:label` "{name} ({code})"). The document carries
+  `dcterms:license`, `dcterms:rights` and `prov:hadPrimarySource`.
+- At most 50,000 observations per document (`Comext.MAX_OBS`); a cut is stated in
+  the document. Dataflows, structures and code lists are kept a day; the product code
+  list (`CXT_NC`, 24 MB upstream) is read by streaming (`Sdmx`, StAX), not XSLT.
+- A header without a column the structure names is refused (502 naming it), before
+  anything is written. Comext's own 400s (an unknown code) pass through with
+  Eurostat's reason.
+- Checked against Hungary 2023: Germany takes 25.9% of exports and 22.3% of imports;
+  the five largest export headings are 8703, 8507, 8708, 3004, 8471.
+- `uri-templates.md` has a Comext section with the template and an example;
+  `CLAUDE.md` lists the routes.
+- Tests: `ComextTest`, `ComextServletTest`, offline over answers recorded under
+  `src/test/resources/comext/`.
+
 ## [2026-12-09] Checkstyle removed; CLAUDE.md brought up to date
 
 - **No checkstyle in the build.** It ran Sun's default rules at `validate`

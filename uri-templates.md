@@ -123,6 +123,38 @@ Document URIs (without fragments) are not assigned explicit RDF classes. They ar
 - `/ds/{id}#measure-{compid}` → `qb:MeasureProperty`
 
 
+## Comext (EU trade in goods)
+
+Eurostat's Comext database has its own SDMX 3.0 API
+(`https://ec.europa.eu/eurostat/api/comext/dissemination/sdmx/3.0`). It is served
+under `/comext/`, with the same layout one level down, so the relative references
+(`../ds/{id}#dim-…`, `../cl/{clid}#code-…`) work the same way.
+
+- `/comext/da/{dataset}` → the dataset (`#ds`, `qb:DataSet`) and its `hydra:search`
+  template; no observations.
+- `/comext/da/{dataset}?reporter={code}&partner=…&product=…&flow=…&freq=…&indicators=…&TIME_PERIOD=…&level=…`
+  → `qb:Observation`s (`#o-{key}`), one per row of Comext's answer. `reporter` (one
+  code) is required, and `partner` or `product`. Codes are Comext's, matched exactly by
+  Eurostat; a comma separates several. `level` (2, 4, 6, 8) keeps product codes of
+  that length, and `TOTAL`; the wrapper does this, as Eurostat cannot. Every code used
+  and every unit is described in the same document. At most 50,000 observations; a
+  cut is stated.
+- `/comext/ds/{dataset}` → `#ds` (`qb:DataStructureDefinition`), `#dim-{dim}`
+  (`qb:DimensionProperty`), `#measure-OBS_VALUE`, `#unit-{unit}` (`skos:Concept`;
+  `#unit-EUR` `skos:exactMatch` QUDT `unit:CCY_EUR`).
+- `/comext/cl/{clid}` (lower case) → `#cl` (`skos:ConceptScheme`), `#code-{code}`
+  (`skos:Concept`, `skos:notation`, Comext's names as `skos:prefLabel`, and
+  `rdfs:label` "{English name} ({code})").
+
+Example, Hungary's 2023 trade by HS heading, in euros, with the world total:
+
+```
+/comext/da/DS-045409?reporter=HU&partner=WORLD&flow=1,2&freq=A&indicators=VALUE_IN_EUROS&TIME_PERIOD=2023&level=4
+```
+
+Flow `1` is imports, `2` exports. Comext uses the EU community concept, not the
+national one.
+
 ## Design Principles
 
 - **Relative paths:** All cross-references use `../` relative paths

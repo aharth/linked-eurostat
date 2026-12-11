@@ -43,6 +43,7 @@ run offline, for example `mvn -o test -Dtest='DaTurtleTest,UpstreamHealthTest'`.
 | `/cl/{id}` | `ClServlet` | code list |
 | `/toc.html`, `/toc.rdf` | `TocServlet` | Eurostat table of contents |
 | `/codelists.html`, `/codelists.rdf` | `CodelistsServlet` | codelist inventory |
+| `/comext/da/{id}`, `/comext/ds/{id}`, `/comext/cl/{id}` | `ComextServlet` | Eurostat Comext (EU trade in goods, its own SDMX 3.0 API), as Turtle: observations of one reporter with codes and units described inline; structure; code list. See `uri-templates.md` |
 | `/feed.rdf` | `FeedServlet` | Eurostat update feed as RSS 1.0 |
 | `/sparql` | `SparqlServlet` | Jena ARQ over the `FROM` graphs, fetched back through this wrapper |
 | `/status`, `/status.json` | `StatusServlet` | what the wrapper has seen of Eurostat (`UpstreamHealth`) |
@@ -56,6 +57,11 @@ from `keys-dir` / `api-keys`, filled in from `~/.m2/settings.xml` at build time)
 
 - `Da` streams observations to RDF/XML or Turtle. `MAX_ROWS` and `MAX_COLS`
   cap the web output, and truncation is stated in the output. The CLI lifts both caps.
+- `Comext` writes `/comext/…` Turtle by hand from SDMX-CSV 2.0 data and from
+  structure messages read by `Sdmx` (StAX: the product code list `CXT_NC` is 24 MB).
+  `ComextServlet` keeps dataflows, structures and code lists a day (Caffeine).
+  Units come from the `indicators` code (`Comext.UNITS`); `level` is the one filter
+  the wrapper applies itself.
 - `Ds`, `Df`, `Dc`, `Cs`, `Cl`, `ToC` run Eurostat's SDMX/XML through the
   XSLT stylesheets in `WEB-INF/*.xsl`, using Saxon-HE.
 - Upstream URLs are built in `UrlBuilder` from `ApiConstants`

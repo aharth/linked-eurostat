@@ -80,6 +80,10 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
 		<servlet-class>com.ontologycentral.estatwrap.webapp.DaServlet</servlet-class>
 	</servlet>
 	<servlet>
+		<servlet-name>comext</servlet-name>
+		<servlet-class>com.ontologycentral.estatwrap.webapp.ComextServlet</servlet-class>
+	</servlet>
+	<servlet>
 		<servlet-name>feed</servlet-name>
 		<servlet-class>com.ontologycentral.estatwrap.webapp.FeedServlet</servlet-class>
 	</servlet>
@@ -147,6 +151,11 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
 		<url-pattern>/da/*</url-pattern>
 	</servlet-mapping>
 
+	<!-- Comext (EU trade in goods): comext/da/{dataset}, comext/ds/{dataset}, comext/cl/{codelist} -->
+	<servlet-mapping>
+		<servlet-name>comext</servlet-name>
+		<url-pattern>/comext/*</url-pattern>
+	</servlet-mapping>
 	<servlet-mapping>
 		<servlet-name>feed</servlet-name>
 		<url-pattern>/feed.rdf</url-pattern>
