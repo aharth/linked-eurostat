@@ -29,6 +29,14 @@ mvn test -Dtest=TestClassName
 Some tests call Eurostat (`ToCTest`, `CreateToCTest`, `TestEncoding`); the rest
 run offline, for example `mvn -o test -Dtest='DaTurtleTest,UpstreamHealthTest'`.
 
+### Versions
+
+`MAJOR.MINOR.PATCH+COMMIT`, counted from the commit messages at build time by
+`bin/semver.sh` (the family's scheme): `#major` or `#minor` in a message raises that
+number, any other commit the patch. `-dirty` marks a build from uncommitted changes. It
+shows in `/index`, the landing page's footer and the User-Agent. The build needs a full
+git checkout. The POM's `1.0.0-SNAPSHOT` only names the artifacts.
+
 ## Architecture
 
 ### Routes (`src/main/webapp/WEB-INF/web.xml`)

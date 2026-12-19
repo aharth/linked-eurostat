@@ -25,7 +25,7 @@
     a prov:SoftwareAgent, doap:Project ;
     rdfs:label "Linked Eurostat (estatwrap)" ;
     rdfs:comment "Linked Data wrapper over Eurostat's dissemination API and its Comext API: observations as RDF Data Cubes, with their structures and code lists, converted on request. Not a service of Eurostat."@en ;
-    doap:release [ a doap:Version ; doap:revision "${project.version}" ] ;
+    doap:release [ a doap:Version ; doap:revision "${semver}" ] ;
     foaf:homepage <./> .
 
 <index#catalog>

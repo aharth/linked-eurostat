@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-19] The version names the commit
+
+- `/index`, the landing page's footer and the User-Agent show
+  `MAJOR.MINOR.PATCH+COMMIT`, counted from the commit messages at build time
+  (`bin/semver.sh`, as in the sibling wrappers), instead of `1.0.0-SNAPSHOT`.
+
 ## [2026-12-19] /index: the wrapper and its datasets, as RDF
 
 - **New route `/index`** (Turtle by default, RDF/XML by `Accept`; also `/index.ttl`,

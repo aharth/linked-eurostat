@@ -11,9 +11,6 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
-    <!-- Version management -->
-    <project.version.string>${project.artifactId}/${project.version}</project.version.string>
-    <project.user.agent>${project.artifactId}/${project.version} (+https://ontologycentral.com/bot#s)</project.user.agent>
 
     <!--
       Rate-limit bypass keys, injected into web.xml at package time. EMPTY here
@@ -75,6 +72,11 @@
 
   <!-- build an executable jar -->
   <build>
+    <!-- The version, counted from the commit messages (bin/semver.sh, the family's scheme):
+         written at initialize, then the filter of version.properties, index.ttl and index.html. -->
+    <filters>
+      <filter>${project.build.directory}/semver.properties</filter>
+    </filters>
     <resources>
       <!-- Filtered resources for version properties -->
       <resource>
@@ -85,12 +87,42 @@
 
     <plugins>
       <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.1</version>
+        <executions>
+          <execution>
+            <id>semver</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>${project.basedir}/bin/semver.sh</executable>
+              <arguments>
+                <argument>${project.build.directory}/semver.properties</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
 	<version>3.4.0</version>
         <configuration>
           <!-- Resolves ${keys.dir}, ${api.keys} in web.xml at package time. -->
           <filteringDeploymentDescriptors>true</filteringDeploymentDescriptors>
+          <!-- The version in the landing page's footer; nothing else in webapp/ is filtered. -->
+          <webResources>
+            <resource>
+              <directory>src/main/webapp</directory>
+              <filtering>true</filtering>
+              <includes>
+                <include>index.html</include>
+              </includes>
+            </resource>
+          </webResources>
         </configuration>
 	<executions>
           <execution>
