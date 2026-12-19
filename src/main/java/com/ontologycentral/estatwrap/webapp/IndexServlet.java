@@ -68,17 +68,25 @@ public class IndexServlet extends HttpServlet {
                     "Not acceptable. This resource has: text/turtle (.ttl), application/rdf+xml (.rdf)");
             return;
         }
-        Form f = "ttl".equals(suffix) ? turtle : rdfXml;
-        resp.setHeader("Cache-Control", "public, max-age=300");
-        resp.setHeader("ETag", f.etag());
         if (path.equals("/index")) {
             resp.setHeader("Content-Location", "index." + suffix);
         }
+        if ("ttl".equals(suffix)) {
+            send(req, resp, turtle, "text/turtle;charset=utf-8");
+        } else {
+            send(req, resp, rdfXml, "application/rdf+xml");
+        }
+    }
+
+    /** Sends a description document: five minutes' caching, an ETag, 304 when it matches. */
+    static void send(HttpServletRequest req, HttpServletResponse resp, Form f, String type) throws IOException {
+        resp.setHeader("Cache-Control", "public, max-age=300");
+        resp.setHeader("ETag", f.etag());
         if (matches(req.getHeader("If-None-Match"), f.etag())) {
             resp.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
             return;
         }
-        resp.setContentType("ttl".equals(suffix) ? "text/turtle;charset=utf-8" : "application/rdf+xml");
+        resp.setContentType(type);
         resp.setContentLength(f.body().length);
         resp.getOutputStream().write(f.body());
     }
@@ -145,7 +153,7 @@ public class IndexServlet extends HttpServlet {
         return out.toByteArray();
     }
 
-    private static Form form(byte[] body) {
+    static Form form(byte[] body) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(body);
             return new Form(body, "\"" + HexFormat.of().formatHex(hash, 0, 12) + "\"");

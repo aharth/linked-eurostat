@@ -55,6 +55,7 @@ git checkout. The POM's `1.0.0-SNAPSHOT` only names the artifacts.
 | `/feed.rdf` | `FeedServlet` | Eurostat update feed as RSS 1.0 |
 | `/sparql` | `SparqlServlet` | Jena ARQ over the `FROM` graphs, fetched back through this wrapper |
 | `/index`, `/index.ttl`, `/index.rdf` | `IndexServlet` | the wrapper (`#estatwrap`, the agent every document is attributed to), catalog, datasets, search templates; from `src/main/resources/index.ttl` |
+| `/routes`, `/routes.json`, `/routes.ttl` | `RoutesServlet` | every route, read from the servlet mappings; describe a new one in `RoutesServlet.ABOUT` (`RoutesServletTest` fails otherwise) |
 | `/status`, `/status.json` | `StatusServlet` | what the wrapper has seen of Eurostat (`UpstreamHealth`) |
 | `/id/{id}`, `/page/{id}`, `/vis/timeline` | `IdentifierServlet`, `PageServlet`, `TimelineServlet` | HTML landing page, dataset page, old ProtoVis timeline |
 

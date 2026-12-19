@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026-12-19] /routes: every route, for programs
+
+- **New route `/routes`** (JSON by default, Turtle by `Accept`; also `/routes.json`,
+  `/routes.ttl`), as in the sibling wrappers: each route's `name`, `formats` (suffixes) and
+  `params`, plus `path`, `types` (media types) and `method`. Read from the servlet mappings,
+  so it lists what is deployed. Linked from `/index` and the landing page. Cached five
+  minutes, with an `ETag`; not rate-limited.
+
 ## [2026-12-19] / sends RDF clients to /index
 
 - A request for `/` whose `Accept` ranks Turtle or RDF/XML above HTML gets a `303` to

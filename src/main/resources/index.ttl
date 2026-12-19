@@ -17,7 +17,7 @@
 <index>
     rdfs:label "Linked Eurostat: index"@en ;
     foaf:primaryTopic <index#catalog> ;
-    rdfs:seeAlso <toc.rdf>, <codelists.rdf>, <feed.rdf> ;
+    rdfs:seeAlso <routes>, <toc.rdf>, <codelists.rdf>, <feed.rdf> ;
     prov:generatedAtTime "${maven.build.timestamp}"^^xsd:dateTime ;
     prov:wasAttributedTo <index#estatwrap> .
 
