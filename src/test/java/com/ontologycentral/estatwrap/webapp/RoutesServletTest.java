@@ -69,6 +69,13 @@ public class RoutesServletTest {
         assertEquals(routes.size(), a.listSubjectsWithProperty(
                 a.getProperty("http://www.w3.org/ns/dcat#endpointURL")).toList().size());
         assertFalse(ttl, ttl.contains("wunderfacts.com"));
+        // every term of our own that is used is defined, and no route has a term's name
+        a.listStatements().forEach(s -> {
+            String p = s.getPredicate().getURI();
+            assertTrue(p, !p.startsWith("https://estatwrap.example/") || s.getModel().contains(s.getPredicate(),
+                    org.apache.jena.vocabulary.RDF.type, org.apache.jena.vocabulary.RDF.Property));
+        });
+        routes.forEach(r -> assertFalse(r.name(), RoutesServlet.TERMS.containsKey(r.name())));
     }
 
     private static Model parse(String ttl, String base) {

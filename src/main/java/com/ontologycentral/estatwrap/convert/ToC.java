@@ -30,6 +30,7 @@ public class ToC {
         boolean inCode = false;
         boolean inTitle = false;
         boolean titleIsEnglish = false;
+        boolean isLeaf = false;
 
         try {
             while (reader.hasNext()) {
@@ -39,7 +40,18 @@ public class ToC {
                     case XMLStreamConstants.START_ELEMENT:
                         String localName = reader.getLocalName();
 
-                        if ("code".equals(localName)) {
+                        if ("leaf".equals(localName) || "branch".equals(localName)) {
+                            isLeaf = "leaf".equals(localName);
+                            currentCode = null;
+                            currentTitle = null;
+                        } else if ("children".equals(localName)) {
+                            // a dataset can have others below it, whose code and title come next
+                            if (isLeaf && currentCode != null && currentTitle != null) {
+                                toc.put(currentCode, currentTitle);
+                            }
+                            currentCode = null;
+                            currentTitle = null;
+                        } else if ("code".equals(localName)) {
                             inCode = true;
                         } else if ("title".equals(localName)) {
                             String language = reader.getAttributeValue(null, "language");

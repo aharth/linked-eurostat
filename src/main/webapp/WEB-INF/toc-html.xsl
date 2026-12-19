@@ -80,6 +80,8 @@
 	<xsl:attribute name="href">./id/<xsl:value-of select="nt:code"/></xsl:attribute>
 	<xsl:value-of select="nt:title[@language='en']"/>
       </a>
+      <!-- a dataset can have others below it -->
+      <xsl:apply-templates select="nt:children"/>
     </li>
   </xsl:template>
 

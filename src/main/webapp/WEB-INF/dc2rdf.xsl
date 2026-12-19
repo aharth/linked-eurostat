@@ -89,7 +89,8 @@
   </xsl:template>
 
   <xsl:template match='s:DataConstraint'>
-    <qb:DataConstraint>
+    <!-- No type: Data Cube has no class for a constraint. dcterms:type has its SDMX role. -->
+    <rdf:Description>
       <xsl:attribute name="rdf:about">#dc</xsl:attribute>
 
       <!-- Basic identifiers -->
@@ -124,7 +125,7 @@
       <xsl:if test="$totalValues > 0">
         <dcterms:extent><xsl:value-of select="$totalValues"/> constraint values</dcterms:extent>
       </xsl:if>
-    </qb:DataConstraint>
+    </rdf:Description>
   </xsl:template>
 
   <!-- Template for Names -->
@@ -218,15 +219,37 @@
 
         <!-- Special handling for time periods -->
         <xsl:if test="@id = 'TIME_PERIOD'">
-          <dcat:temporalCoverage>
+          <dcterms:temporal>
             <dcterms:PeriodOfTime>
-              <dcat:startDate rdf:datatype="http://www.w3.org/2001/XMLSchema#gYear"><xsl:value-of select="s:Value[1]"/></dcat:startDate>
-              <dcat:endDate rdf:datatype="http://www.w3.org/2001/XMLSchema#gYear"><xsl:value-of select="s:Value[last()]"/></dcat:endDate>
+              <dcat:startDate>
+                <xsl:call-template name="period"><xsl:with-param name="value" select="string(s:Value[1])"/></xsl:call-template>
+              </dcat:startDate>
+              <dcat:endDate>
+                <xsl:call-template name="period"><xsl:with-param name="value" select="string(s:Value[last()])"/></xsl:call-template>
+              </dcat:endDate>
             </dcterms:PeriodOfTime>
-          </dcat:temporalCoverage>
+          </dcterms:temporal>
         </xsl:if>
       </skos:Concept>
     </skos:hasTopConcept>
+  </xsl:template>
+
+  <!-- A period as Eurostat writes it, typed when XSD has a type for it: 2023, 2023-01,
+       2023-01-31. A quarter, half-year or week (2023-Q1, 2023-S1, 2023-W05) stays a string. -->
+  <xsl:template name="period">
+    <xsl:param name="value"/>
+    <xsl:choose>
+      <xsl:when test="matches($value, '^[0-9]{4}$')">
+        <xsl:attribute name="rdf:datatype">http://www.w3.org/2001/XMLSchema#gYear</xsl:attribute>
+      </xsl:when>
+      <xsl:when test="matches($value, '^[0-9]{4}-[0-9]{2}$')">
+        <xsl:attribute name="rdf:datatype">http://www.w3.org/2001/XMLSchema#gYearMonth</xsl:attribute>
+      </xsl:when>
+      <xsl:when test="matches($value, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')">
+        <xsl:attribute name="rdf:datatype">http://www.w3.org/2001/XMLSchema#date</xsl:attribute>
+      </xsl:when>
+    </xsl:choose>
+    <xsl:value-of select="$value"/>
   </xsl:template>
 
   <xsl:template match="*"/>

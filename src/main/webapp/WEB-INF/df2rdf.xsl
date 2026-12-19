@@ -231,22 +231,25 @@
 
       <!-- Creation date -->
       <xsl:when test="c:AnnotationType = 'CREATED'">
-        <dcterms:created rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="c:AnnotationTitle"/></dcterms:created>
+        <dcterms:created rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:call-template name="timestamp"/></dcterms:created>
       </xsl:when>
 
       <!-- Data timestamps -->
       <xsl:when test="c:AnnotationType = 'DISSEMINATION_TIMESTAMP_DATA'">
-        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="c:AnnotationTitle"/></dcterms:modified>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:call-template name="timestamp"/></dcterms:modified>
       </xsl:when>
 
       <!-- Data update -->
       <xsl:when test="c:AnnotationType = 'UPDATE_DATA'">
-        <dcat:updateDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="c:AnnotationTitle"/></dcat:updateDate>
+        <!-- dcterms:modified is the data's timestamp when Eurostat gives one (above) -->
+        <xsl:if test="not(../c:Annotation[c:AnnotationType = 'DISSEMINATION_TIMESTAMP_DATA'])">
+          <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:call-template name="timestamp"/></dcterms:modified>
+        </xsl:if>
         <prov:wasGeneratedBy>
           <prov:Activity rdf:about="#{generate-id(.)}-data-update">
             <rdfs:label>Data update</rdfs:label>
             <dcterms:type>data update</dcterms:type>
-            <prov:endedAtTime rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="c:AnnotationTitle"/></prov:endedAtTime>
+            <prov:endedAtTime rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:call-template name="timestamp"/></prov:endedAtTime>
           </prov:Activity>
         </prov:wasGeneratedBy>
       </xsl:when>
@@ -257,26 +260,32 @@
           <prov:Activity rdf:about="#{generate-id(.)}-structure-update">
             <rdfs:label>Structure update</rdfs:label>
             <dcterms:type>structure update</dcterms:type>
-            <prov:endedAtTime rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="c:AnnotationTitle"/></prov:endedAtTime>
+            <prov:endedAtTime rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:call-template name="timestamp"/></prov:endedAtTime>
           </prov:Activity>
         </prov:wasGeneratedBy>
       </xsl:when>
 
       <!-- Time coverage -->
-      <xsl:when test="c:AnnotationType = 'OBS_PERIOD_OVERALL_OLDEST'">
-        <dcat:temporalCoverage>
-          <dcterms:PeriodOfTime>
-            <dcat:startDate rdf:datatype="http://www.w3.org/2001/XMLSchema#gYear"><xsl:value-of select="c:AnnotationTitle"/></dcat:startDate>
-          </dcterms:PeriodOfTime>
-        </dcat:temporalCoverage>
-      </xsl:when>
-
-      <xsl:when test="c:AnnotationType = 'OBS_PERIOD_OVERALL_LATEST'">
-        <dcat:temporalCoverage>
-          <dcterms:PeriodOfTime>
-            <dcat:endDate rdf:datatype="http://www.w3.org/2001/XMLSchema#gYear"><xsl:value-of select="c:AnnotationTitle"/></dcat:endDate>
-          </dcterms:PeriodOfTime>
-        </dcat:temporalCoverage>
+      <!-- one period from both annotations, written at the first of the two -->
+      <xsl:when test="c:AnnotationType = ('OBS_PERIOD_OVERALL_OLDEST', 'OBS_PERIOD_OVERALL_LATEST')">
+        <xsl:if test="not(preceding-sibling::c:Annotation[c:AnnotationType = ('OBS_PERIOD_OVERALL_OLDEST', 'OBS_PERIOD_OVERALL_LATEST')])">
+          <xsl:variable name="oldest" select="../c:Annotation[c:AnnotationType = 'OBS_PERIOD_OVERALL_OLDEST'][1]/c:AnnotationTitle"/>
+          <xsl:variable name="latest" select="../c:Annotation[c:AnnotationType = 'OBS_PERIOD_OVERALL_LATEST'][1]/c:AnnotationTitle"/>
+          <dcterms:temporal>
+            <dcterms:PeriodOfTime>
+              <xsl:if test="$oldest">
+                <dcat:startDate>
+                  <xsl:call-template name="period"><xsl:with-param name="value" select="string($oldest)"/></xsl:call-template>
+                </dcat:startDate>
+              </xsl:if>
+              <xsl:if test="$latest">
+                <dcat:endDate>
+                  <xsl:call-template name="period"><xsl:with-param name="value" select="string($latest)"/></xsl:call-template>
+                </dcat:endDate>
+              </xsl:if>
+            </dcterms:PeriodOfTime>
+          </dcterms:temporal>
+        </xsl:if>
       </xsl:when>
 
       <!-- Observation count -->
@@ -371,10 +380,33 @@
     </xsl:variable>
 
     <xsl:if test="$datasetId != ''">
-      <dcat:conformsTo>
+      <dcterms:conformsTo>
         <xsl:attribute name="rdf:resource">../ds/<xsl:value-of select="$datasetId"/>#ds</xsl:attribute>
-      </dcat:conformsTo>
+      </dcterms:conformsTo>
     </xsl:if>
+  </xsl:template>
+
+  <!-- An annotation's timestamp as xsd:dateTime: Eurostat writes the zone as +0100, XSD has +01:00. -->
+  <xsl:template name="timestamp">
+    <xsl:value-of select="replace(c:AnnotationTitle, '([+-][0-9]{2})([0-9]{2})$', '$1:$2')"/>
+  </xsl:template>
+
+  <!-- A period as Eurostat writes it, typed when XSD has a type for it: 2023, 2023-01,
+       2023-01-31. A quarter, half-year or week (2023-Q1, 2023-S1, 2023-W05) stays a string. -->
+  <xsl:template name="period">
+    <xsl:param name="value"/>
+    <xsl:choose>
+      <xsl:when test="matches($value, '^[0-9]{4}$')">
+        <xsl:attribute name="rdf:datatype">http://www.w3.org/2001/XMLSchema#gYear</xsl:attribute>
+      </xsl:when>
+      <xsl:when test="matches($value, '^[0-9]{4}-[0-9]{2}$')">
+        <xsl:attribute name="rdf:datatype">http://www.w3.org/2001/XMLSchema#gYearMonth</xsl:attribute>
+      </xsl:when>
+      <xsl:when test="matches($value, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')">
+        <xsl:attribute name="rdf:datatype">http://www.w3.org/2001/XMLSchema#date</xsl:attribute>
+      </xsl:when>
+    </xsl:choose>
+    <xsl:value-of select="$value"/>
   </xsl:template>
 
   <xsl:template match="*"/>

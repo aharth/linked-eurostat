@@ -1,5 +1,27 @@
 # Changelog
 
+## [2026-12-19] Terms that no vocabulary defines, replaced
+
+- `/df`: `dcat:temporalCoverage` is now `dcterms:temporal`, one period with start and end
+  instead of two half-open ones; `dcat:conformsTo` is `dcterms:conformsTo`;
+  `dcat:updateDate` is gone (`dcterms:modified` says it).
+- `/dc`: `dcat:temporalCoverage` is `dcterms:temporal`. `#dc` no longer has the type
+  `qb:DataConstraint`, which Data Cube does not define.
+- `toc.rdf`: `dcterms:coverage` with `dcterms:start`, `dcterms:end` is `dcterms:temporal`
+  with `dcat:startDate`, `dcat:endDate`.
+- The dates of these periods have the type that fits (`xsd:gYear`, `xsd:gYearMonth`,
+  `xsd:date`), or none for quarters, half-years and weeks. `/df` and `/dc` called
+  everything `xsd:gYear`, months included.
+- **Fixed: `toc.rdf` and `toc.html` left out datasets listed below another dataset** (311
+  on 2026-12-19, such as `tag00001`). The list loaded at startup (`/status`) left out
+  the datasets above them.
+- Fixed: timestamps in `/df` are valid `xsd:dateTime` (`+01:00`; Eurostat writes `+0100`).
+
+## [2026-12-19] /routes defines its terms
+
+- The five properties of `/routes` in Turtle (`routes#path`, `#method`, `#type`, `#format`,
+  `#param`) are described in the document itself, with label and comment.
+
 ## [2026-12-19] /routes: every route, for programs
 
 - **New route `/routes`** (JSON by default, Turtle by `Accept`; also `/routes.json`,

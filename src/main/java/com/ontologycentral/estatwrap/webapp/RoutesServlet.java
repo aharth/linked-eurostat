@@ -72,6 +72,14 @@ public class RoutesServlet extends HttpServlet {
             Map.entry("vis/timeline", List.of(
                     new About("vis/timeline", "POST", List.of(HTML), List.of("query")))));
 
+    /** The properties the Turtle uses for what DCAT has no term for; defined in the document itself. */
+    static final Map<String, String> TERMS = new TreeMap<>(Map.of(
+            "path", "The route's path below the wrapper's root; {id} stands for an identifier.",
+            "method", "The HTTP method the route answers.",
+            "type", "A media type the route serves.",
+            "format", "A suffix that can be added to the route's path to choose a form, such as ttl.",
+            "param", "The name of a query parameter the route accepts."));
+
     /** One route as served; {@code path} is one that answers ({@code toc.html}: there is no {@code /toc}). */
     record Route(String name, String path, String method, Set<String> formats, List<String> types,
             List<String> params) {
@@ -188,6 +196,7 @@ public class RoutesServlet extends HttpServlet {
                 @prefix dcat: <http://www.w3.org/ns/dcat#> .
                 @prefix dcterms: <http://purl.org/dc/terms/> .
                 @prefix prov: <http://www.w3.org/ns/prov#> .
+                @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
                 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
                 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -196,6 +205,11 @@ public class RoutesServlet extends HttpServlet {
                 """);
         sb.append("    prov:generatedAtTime \"").append(BuildInfo.getBuildTimestamp()).append("\"^^xsd:dateTime ;\n");
         sb.append("    prov:wasAttributedTo <index#estatwrap> .\n");
+        TERMS.forEach((term, comment) -> sb.append("\n<routes#").append(term).append(">\n    a rdf:Property ;\n")
+                .append("    rdfs:label \"").append(term).append("\"@en ;\n")
+                .append("    rdfs:comment \"").append(comment).append("\"@en ;\n")
+                .append("    rdfs:domain dcat:DataService ;\n    rdfs:range xsd:string ;\n")
+                .append("    rdfs:isDefinedBy <routes> .\n"));
         for (Route r : routes) {
             // a hash IRI: the service is not the document at its address
             sb.append("\n<routes#").append(r.name().replace('/', '-')).append(">\n    a dcat:DataService ;\n");
