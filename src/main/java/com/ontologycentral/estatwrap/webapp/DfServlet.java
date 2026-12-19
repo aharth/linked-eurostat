@@ -15,7 +15,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.logging.Logger;
-import javax.xml.transform.Transformer;
+import javax.xml.transform.Templates;
 import javax.xml.transform.TransformerException;
 
 @SuppressWarnings("serial")
@@ -37,7 +37,7 @@ public class DfServlet extends HttpServlet {
         URL url = new URL(urlString);
 
         ServletContext ctx = getServletContext();
-        Transformer t = (Transformer) ctx.getAttribute(Listener.DF_T);
+        Templates templates = (Templates) ctx.getAttribute(Listener.DF_T);
 
         resp.setContentType("application/rdf+xml");
         // 1 day
@@ -59,7 +59,7 @@ public class DfServlet extends HttpServlet {
 
             BufferedReader in = new BufferedReader(new InputStreamReader(is, encoding));
 
-            df.convert(in, os, t);
+            df.convert(in, os, templates.newTransformer());
         } catch (TransformerException e) {
             e.printStackTrace();
             ServletUtil.sendError(resp, 500, e.getMessage());

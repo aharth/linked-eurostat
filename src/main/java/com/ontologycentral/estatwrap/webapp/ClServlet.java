@@ -3,11 +3,13 @@ package com.ontologycentral.estatwrap.webapp;
 import com.ontologycentral.estatwrap.HttpClientUtil;
 import com.ontologycentral.estatwrap.UrlBuilder;
 import com.ontologycentral.estatwrap.convert.Cl;
+import com.ontologycentral.estatwrap.convert.RelativeTurtle;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -15,7 +17,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.logging.Logger;
-import javax.xml.transform.Transformer;
+import javax.xml.transform.Templates;
 import javax.xml.transform.TransformerException;
 
 @SuppressWarnings("serial")
@@ -37,9 +39,11 @@ public class ClServlet extends HttpServlet {
         URL url = new URL(urlString);
 
         ServletContext ctx = getServletContext();
-        Transformer t = (Transformer) ctx.getAttribute(Listener.CL_T);
+        Templates templates = (Templates) ctx.getAttribute(Listener.CL_T);
 
-        resp.setContentType("application/rdf+xml");
+        boolean turtle = ServletUtil.prefersTurtle(req.getHeader("Accept"));
+        resp.setContentType(turtle ? "text/turtle;charset=utf-8" : "application/rdf+xml");
+        resp.addHeader("Vary", "Accept");
         // 1 day
         resp.setHeader("Cache-Control", "max-age=86400");
 
@@ -59,7 +63,14 @@ public class ClServlet extends HttpServlet {
 
             BufferedReader in = new BufferedReader(new InputStreamReader(is, encoding));
 
-            cl.convert(in, os, t);
+            if (turtle) {
+                // rewritten only once the conversion is complete, so a failure is still a 500
+                ByteArrayOutputStream rdfXml = new ByteArrayOutputStream();
+                cl.convert(in, rdfXml, templates.newTransformer());
+                RelativeTurtle.write(rdfXml.toByteArray(), os);
+            } else {
+                cl.convert(in, os, templates.newTransformer());
+            }
         } catch (TransformerException e) {
             e.printStackTrace();
             ServletUtil.sendError(resp, 500, e.getMessage());

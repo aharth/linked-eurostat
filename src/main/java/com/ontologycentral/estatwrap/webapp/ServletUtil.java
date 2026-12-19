@@ -3,6 +3,7 @@ package com.ontologycentral.estatwrap.webapp;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.logging.Logger;
 
 final class ServletUtil {
@@ -59,5 +60,41 @@ final class ServletUtil {
             case 504 -> "Gateway Timeout";
             default -> "Error";
         };
+    }
+
+    /**
+     * Whether an {@code Accept} header ranks Turtle above RDF/XML. A tie, a wildcard, no header
+     * and a header naming neither all mean RDF/XML, the form these documents always had.
+     */
+    static boolean prefersTurtle(String accept) {
+        return accept != null && q(accept, "text", "turtle") > q(accept, "application", "rdf+xml");
+    }
+
+    /** The highest q an {@code Accept} header gives a media type, wildcards included; 0 if none. */
+    static double q(String accept, String type, String sub) {
+        double best = 0;
+        for (String range : accept.split(",")) {
+            String[] parts = range.trim().split(";");
+            String[] ts = parts[0].trim().toLowerCase(Locale.ROOT).split("/");
+            if (ts.length != 2 || !(ts[0].equals("*") && ts[1].equals("*")
+                    || ts[0].equals(type) && (ts[1].equals("*") || ts[1].equals(sub)))) {
+                continue;
+            }
+            double q = 1;
+            for (int i = 1; i < parts.length; i++) {
+                String p = parts[i].trim();
+                if (p.startsWith("q=")) {
+                    try {
+                        q = Double.parseDouble(p.substring(2));
+                    } catch (NumberFormatException e) {
+                        _log.warning("malformed q in Accept \"" + accept
+                                + "\", range counted as not acceptable: " + e.getMessage());
+                        q = 0;
+                    }
+                }
+            }
+            best = Math.max(best, q);
+        }
+        return best;
     }
 }

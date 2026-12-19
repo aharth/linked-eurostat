@@ -1,5 +1,20 @@
 # Changelog
 
+## [2026-12-19] /ds and /cl also as Turtle; code lists no longer mixed up
+
+- **`/ds/{id}` and `/cl/{dim}` answer Turtle** when `Accept` ranks `text/turtle` above
+  `application/rdf+xml`. Anything else (no `Accept`, a wildcard, a tie) still gets
+  RDF/XML, as does the SPARQL endpoint. Both send `Vary: Accept`. The triples are the
+  same, the wrapper's URIs stay relative, and there is no `@base` (`RelativeTurtle`).
+  Asked for by app-wunderfacts, whose RDF store cannot read RDF/XML.
+- **Fixed: requests at the same time could get each other's content.** `/ds`, `/cl`,
+  `/cs`, `/df` and `/dc` each shared one XSLT `Transformer` among all requests, which is
+  not thread-safe: overlapping requests failed or returned another document's triples.
+  Each request now has its own, from shared `Templates`.
+- Tests: `RelativeTurtleTest` (the same triples under two mounts, no host, conversions in
+  parallel), offline over answers recorded under `src/test/resources/structure/`;
+  `ServletUtilTest` covers the `Accept` header.
+
 ## [2026-12-11] Comext: EU trade in goods by partner and product
 
 - **New routes `/comext/da/{dataset}`, `/comext/ds/{dataset}`, `/comext/cl/{codelist}`**

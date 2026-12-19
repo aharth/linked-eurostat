@@ -36,10 +36,12 @@ https://ec.europa.eu/eurostat/api/dissemination/
 
 - `/cl/{dim}` - Code Lists (SKOS Concept Schemes and Concepts)
   - → `/sdmx/3.0/structure/codelist/ESTAT/{dim}`
+  - RDF/XML, or Turtle when `Accept` ranks `text/turtle` above `application/rdf+xml`
 - `/cs/{id}` - Concept Schemes
   - → `/sdmx/3.0/structure/conceptscheme/ESTAT/{id}`
 - `/ds/{id}` - Data Structure Definitions
   - → `/sdmx/3.0/structure/datastructure/ESTAT/{id}`
+  - RDF/XML, or Turtle when `Accept` ranks `text/turtle` above `application/rdf+xml`
 - `/df/{id}` - Data Flows
   - → `/sdmx/3.0/structure/dataflow/ESTAT/{id}`
 - `/dc/{id}` - Data Constraints

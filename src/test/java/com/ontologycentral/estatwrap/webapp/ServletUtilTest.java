@@ -46,4 +46,22 @@ public class ServletUtilTest {
         assertEquals("400 Bad Request: value of geo does not match ^[A-Za-z0-9_-]+$: DE2*\n",
                 body.toString(StandardCharsets.UTF_8));
     }
+
+    @Test
+    public void turtleOnlyWhenRankedAboveRdfXml() {
+        org.junit.Assert.assertTrue(ServletUtil.prefersTurtle("text/turtle"));
+        // the chat of app-wunderfacts
+        org.junit.Assert.assertTrue(ServletUtil.prefersTurtle(
+                "text/turtle, application/n-triples;q=0.9, application/ld+json;q=0.8"));
+        org.junit.Assert.assertTrue(ServletUtil.prefersTurtle("application/rdf+xml;q=0.5, text/turtle, */*;q=0.1"));
+        // SparqlServlet, a browser, Java's default
+        org.junit.Assert.assertFalse(ServletUtil.prefersTurtle(
+                "application/rdf+xml, text/turtle;q=0.9, application/n-triples;q=0.8"));
+        org.junit.Assert.assertFalse(ServletUtil.prefersTurtle(
+                "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"));
+        org.junit.Assert.assertFalse(ServletUtil.prefersTurtle("text/html, image/gif, image/jpeg, */*; q=0.2"));
+        org.junit.Assert.assertFalse(ServletUtil.prefersTurtle("text/turtle, application/rdf+xml"));
+        org.junit.Assert.assertFalse(ServletUtil.prefersTurtle("*/*"));
+        org.junit.Assert.assertFalse(ServletUtil.prefersTurtle(null));
+    }
 }

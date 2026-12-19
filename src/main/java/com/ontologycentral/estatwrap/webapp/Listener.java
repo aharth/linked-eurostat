@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.logging.Logger;
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
-import javax.xml.transform.Transformer;
+import javax.xml.transform.Templates;
 import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamSource;
@@ -50,25 +50,27 @@ public class Listener implements ServletContextListener {
                         "net.sf.saxon.TransformerFactoryImpl",
                         Thread.currentThread().getContextClassLoader());
 
+        // Templates, not Transformers: requests run at the same time, and a Transformer shared
+        // between two of them fails or writes one document into the other.
         try {
-Transformer csT =
-                    tf.newTransformer(new StreamSource(ctx.getRealPath("/WEB-INF/cs2rdf.xsl")));
+            Templates csT =
+                    tf.newTemplates(new StreamSource(ctx.getRealPath("/WEB-INF/cs2rdf.xsl")));
             ctx.setAttribute(CS_T, csT);
 
-            Transformer clT =
-                    tf.newTransformer(new StreamSource(ctx.getRealPath("/WEB-INF/cl2rdf.xsl")));
+            Templates clT =
+                    tf.newTemplates(new StreamSource(ctx.getRealPath("/WEB-INF/cl2rdf.xsl")));
             ctx.setAttribute(CL_T, clT);
 
-            Transformer dsT =
-                    tf.newTransformer(new StreamSource(ctx.getRealPath("/WEB-INF/ds2rdf.xsl")));
+            Templates dsT =
+                    tf.newTemplates(new StreamSource(ctx.getRealPath("/WEB-INF/ds2rdf.xsl")));
             ctx.setAttribute(DS_T, dsT);
 
-            Transformer dfT =
-                    tf.newTransformer(new StreamSource(ctx.getRealPath("/WEB-INF/df2rdf.xsl")));
+            Templates dfT =
+                    tf.newTemplates(new StreamSource(ctx.getRealPath("/WEB-INF/df2rdf.xsl")));
             ctx.setAttribute(DF_T, dfT);
 
-            Transformer dcT =
-                    tf.newTransformer(new StreamSource(ctx.getRealPath("/WEB-INF/dc2rdf.xsl")));
+            Templates dcT =
+                    tf.newTemplates(new StreamSource(ctx.getRealPath("/WEB-INF/dc2rdf.xsl")));
             ctx.setAttribute(DC_T, dcT);
         } catch (TransformerConfigurationException e) {
             _log.severe(e.getMessage());

@@ -7,9 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Map;
-import java.util.logging.Logger;
 import org.apache.jena.atlas.json.JsonObject;
 
 /**
@@ -26,8 +24,6 @@ import org.apache.jena.atlas.json.JsonObject;
  */
 @SuppressWarnings("serial")
 public class StatusServlet extends HttpServlet {
-
-    private static final Logger LOG = Logger.getLogger(StatusServlet.class.getName());
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -129,38 +125,11 @@ public class StatusServlet extends HttpServlet {
         if (accept == null || accept.isBlank()) {
             return "json";
         }
-        double json = q(accept, "application", "json");
-        double text = q(accept, "text", "plain");
+        double json = ServletUtil.q(accept, "application", "json");
+        double text = ServletUtil.q(accept, "text", "plain");
         if (json <= 0 && text <= 0) {
             return null;
         }
         return text > json ? "text" : "json";
-    }
-
-    private static double q(String accept, String type, String sub) {
-        double best = 0;
-        for (String range : accept.split(",")) {
-            String[] parts = range.trim().split(";");
-            String[] ts = parts[0].trim().toLowerCase(Locale.ROOT).split("/");
-            if (ts.length != 2 || !(ts[0].equals("*") && ts[1].equals("*")
-                    || ts[0].equals(type) && (ts[1].equals("*") || ts[1].equals(sub)))) {
-                continue;
-            }
-            double q = 1;
-            for (int i = 1; i < parts.length; i++) {
-                String p = parts[i].trim();
-                if (p.startsWith("q=")) {
-                    try {
-                        q = Double.parseDouble(p.substring(2));
-                    } catch (NumberFormatException e) {
-                        LOG.warning("status: malformed q in Accept \"" + accept
-                                + "\", range counted as not acceptable: " + e.getMessage());
-                        q = 0;
-                    }
-                }
-            }
-            best = Math.max(best, q);
-        }
-        return best;
     }
 }
