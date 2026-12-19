@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-19] /index: the wrapper and its datasets, as RDF
+
+- **New route `/index`** (Turtle by default, RDF/XML by `Accept`; also `/index.ttl`,
+  `/index.rdf`), as in the sibling wrappers: the wrapper `index#estatwrap` with its version,
+  the catalog `index#catalog`, and the datasets `index#eurostat` and `index#comext` with
+  licence, credit and `hydra:search` template. It links to `toc.rdf`, `codelists.rdf` and
+  `feed.rdf`. Cached five minutes, with an `ETag`; not rate-limited.
+- **Changed: one URI for the wrapper.** Every RDF document now names its agent
+  `index#estatwrap` (was `#estatwrap`, a different URI in each document) and says
+  `prov:wasAttributedTo` it.
+
 ## [2026-12-19] /ds and /cl also as Turtle; code lists no longer mixed up
 
 - **`/ds/{id}` and `/cl/{dim}` answer Turtle** when `Accept` ranks `text/turtle` above

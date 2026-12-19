@@ -538,6 +538,7 @@ public class Da {
         writer.write("    rdfs:seeAlso <../dc/" + id + "> ;\n");
         writer.write("    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;\n");
         writer.write("    dcterms:date \"" + Main.ISO8601.get().format(new java.util.Date()) + "\"^^xsd:dateTime ;\n");
+        writer.write("    prov:wasAttributedTo <../index#estatwrap> ;\n");
         writer.write("    prov:wasGeneratedBy <#transformation> .\n");
         writer.write("\n");
 
@@ -553,11 +554,11 @@ public class Da {
         writer.write("    a prov:Activity ;\n");
         writer.write("    rdfs:label \"SDMX to RDF Data Transformation\" ;\n");
         writer.write("    prov:used <" + upstream + "> ;\n");
-        writer.write("    prov:wasAssociatedWith <#estatwrap> ;\n");
+        writer.write("    prov:wasAssociatedWith <../index#estatwrap> ;\n");
         writer.write("    dcterms:date \"" + Main.ISO8601.get().format(new java.util.Date()) + "\"^^xsd:dateTime .\n");
         writer.write("\n");
 
-        writer.write("<#estatwrap>\n");
+        writer.write("<../index#estatwrap>\n");
         writer.write("    a prov:SoftwareAgent ;\n");
         writer.write("    rdfs:label \"Linked Eurostat (estatwrap)\" ;\n");
         writer.write("    foaf:homepage <../> ;\n");

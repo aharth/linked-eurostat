@@ -27,6 +27,7 @@
         <rdfs:seeAlso rdf:resource="https://ec.europa.eu/eurostat/web/main/help/copyright-notice"/>
         <foaf:topic rdf:resource="#cl"/>
         <prov:wasGeneratedBy rdf:resource="#transformation"/>
+        <prov:wasAttributedTo rdf:resource="../index#estatwrap"/>
       </rdf:Description>
 
       <!-- PROV: Transformation activity -->
@@ -35,12 +36,12 @@
         <prov:used>
           <xsl:attribute name="rdf:resource">https://ec.europa.eu/eurostat/api/dissemination/sdmx/3.0/structure/codelist/ESTAT/<xsl:value-of select="//s:Codelist/@id"/></xsl:attribute>
         </prov:used>
-        <prov:wasAssociatedWith rdf:resource="#estatwrap"/>
+        <prov:wasAssociatedWith rdf:resource="../index#estatwrap"/>
         <dcterms:date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="current-dateTime()"/></dcterms:date>
       </prov:Activity>
 
       <!-- PROV: Agent (estatwrap service) -->
-      <prov:SoftwareAgent rdf:about="#estatwrap">
+      <prov:SoftwareAgent rdf:about="../index#estatwrap">
         <rdfs:label>Linked Eurostat (estatwrap)</rdfs:label>
         <foaf:homepage rdf:resource="../"/>
         <dcterms:description>Service for converting Eurostat SDMX data to RDF</dcterms:description>

@@ -1,0 +1,86 @@
+# Where a client starts: the wrapper, its two datasets and how to ask them. Version and build
+# time are filled in by Maven. Terms are named <index#...>, never <#...>, so that /index and
+# /index.ttl say the same. Served by IndexServlet.
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix doap:    <http://usefulinc.com/ns/doap#> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix hydra:   <http://www.w3.org/ns/hydra/core#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix qb:      <http://purl.org/linked-data/cube#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix void:    <http://rdfs.org/ns/void#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<index>
+    rdfs:label "Linked Eurostat: index"@en ;
+    foaf:primaryTopic <index#catalog> ;
+    rdfs:seeAlso <toc.rdf>, <codelists.rdf>, <feed.rdf> ;
+    prov:generatedAtTime "${maven.build.timestamp}"^^xsd:dateTime ;
+    prov:wasAttributedTo <index#estatwrap> .
+
+<index#estatwrap>
+    a prov:SoftwareAgent, doap:Project ;
+    rdfs:label "Linked Eurostat (estatwrap)" ;
+    rdfs:comment "Linked Data wrapper over Eurostat's dissemination API and its Comext API: observations as RDF Data Cubes, with their structures and code lists, converted on request. Not a service of Eurostat."@en ;
+    doap:release [ a doap:Version ; doap:revision "${project.version}" ] ;
+    foaf:homepage <./> .
+
+<index#catalog>
+    a dcat:Catalog ;
+    rdfs:label "Linked Eurostat"@en ;
+    dcterms:description "Eurostat's statistics: the dissemination database and Comext (EU trade in goods)."@en ;
+    dcat:dataset <index#eurostat>, <index#comext> .
+
+<index#eurostat>
+    a dcat:Dataset, void:Dataset ;
+    rdfs:label "Eurostat dissemination database"@en ;
+    dcterms:description "Eurostat's datasets, each an RDF Data Cube at da/{id}. toc.rdf lists the datasets, codelists.rdf the code lists, feed.rdf the recent updates."@en ;
+    rdfs:seeAlso <toc.rdf>, <codelists.rdf>, <feed.rdf>, <https://ec.europa.eu/eurostat/web/main/help/copyright-notice> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rights "Source: Eurostat. © European Union, 1995-today; reused under Eurostat's copyright notice (CC BY 4.0), which lists exceptions. Converted to RDF by Linked Eurostat; not a service of Eurostat."@en ;
+    dcterms:source <https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/xml> ;
+    void:exampleResource <da/tag00038#ds> ;
+    hydra:search [
+        a hydra:IriTemplate ;
+        hydra:template "da/{id}" ;
+        hydra:variableRepresentation hydra:BasicRepresentation ;
+        rdfs:comment "The observations of one dataset, by its Eurostat code (see toc.rdf). The document carries a hydra:search of its own, with that dataset's dimensions as filters."@en ;
+        hydra:mapping [
+            a hydra:IriTemplateMapping ;
+            hydra:variable "id" ;
+            hydra:required true ;
+            hydra:property dcterms:identifier ;
+            skos:example "tag00038"
+        ] ;
+        hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns qb:Observation ]
+    ] .
+
+<index#comext>
+    a dcat:Dataset, void:Dataset ;
+    rdfs:label "Comext: EU trade in goods"@en ;
+    dcterms:description "Eurostat's Comext database: EU trade in goods by reporter, partner and product. Each dataset is at comext/da/{dataset}, its structure at comext/ds/{dataset}."@en ;
+    rdfs:seeAlso <comext/ds/DS-045409>, <https://ec.europa.eu/eurostat/web/main/help/copyright-notice> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rights "Source: Eurostat, Comext. © European Union, 1995-today; reused under Eurostat's copyright notice (CC BY 4.0). Converted to RDF by Linked Eurostat; not a service of Eurostat."@en ;
+    dcterms:source <https://ec.europa.eu/eurostat/api/comext/dissemination/sdmx/3.0> ;
+    void:exampleResource <comext/da/DS-045409#ds> ;
+    hydra:search [
+        a hydra:IriTemplate ;
+        hydra:template "comext/da/{dataset}{?reporter,partner,product,flow,freq,indicators,TIME_PERIOD,level}" ;
+        hydra:variableRepresentation hydra:BasicRepresentation ;
+        rdfs:comment "Observations of one reporter, selected by Comext's codes; reporter is required, and partner or product. A comma separates several codes. The variables are the dimensions of DS-045409; comext/da/{dataset} without a query has the template of that dataset."@en ;
+        hydra:mapping
+            [ a hydra:IriTemplateMapping ; hydra:variable "dataset" ; hydra:required true ; hydra:property dcterms:identifier ; skos:example "DS-045409" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "reporter" ; hydra:required true ; hydra:property <comext/ds/DS-045409#dim-reporter> ; sh:pattern "@CODE@" ; skos:example "HU" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "partner" ; hydra:required false ; hydra:property <comext/ds/DS-045409#dim-partner> ; sh:pattern "@CODE@" ; skos:example "WORLD" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "product" ; hydra:required false ; hydra:property <comext/ds/DS-045409#dim-product> ; sh:pattern "@CODE@" ; skos:example "8703" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "flow" ; hydra:required false ; hydra:property <comext/ds/DS-045409#dim-flow> ; sh:pattern "@CODE@" ; skos:example "2" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "freq" ; hydra:required false ; hydra:property <comext/ds/DS-045409#dim-freq> ; sh:pattern "@CODE@" ; skos:example "A" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "indicators" ; hydra:required false ; hydra:property <comext/ds/DS-045409#dim-indicators> ; sh:pattern "@CODE@" ; skos:example "VALUE_IN_EUROS" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "TIME_PERIOD" ; hydra:required false ; hydra:property <comext/ds/DS-045409#dim-TIME_PERIOD> ; sh:pattern "@TIME@" ; skos:example "2023" ] ,
+            [ a hydra:IriTemplateMapping ; hydra:variable "level" ; hydra:required false ; rdfs:comment "Product codes of this length (and TOTAL); a filter of the wrapper."@en ; sh:pattern "^[2468](,[2468])*$" ; skos:example "4" ] ;
+        hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns qb:Observation ]
+    ] .

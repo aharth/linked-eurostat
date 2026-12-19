@@ -134,7 +134,8 @@ public class RateLimitFilter implements Filter {
 
     /** Servlets not counted, with the reason. A data route is never here. */
     static final Map<String, String> FREE = Map.of(
-            "status", "reports only what was seen, never calls Eurostat, safe to poll");
+            "status", "reports only what was seen, never calls Eurostat, safe to poll",
+            "index", "a fixed document, never calls Eurostat");
 
     private final Cache<String, Bucket> buckets = Caffeine.newBuilder()
             .expireAfterAccess(WINDOW).maximumSize(MAX_TRACKED).build();

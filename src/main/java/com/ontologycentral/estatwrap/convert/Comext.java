@@ -188,14 +188,15 @@ public final class Comext {
         w.write("    rdfs:seeAlso <" + COPYRIGHT + "> ;\n");
         w.write("    prov:hadPrimarySource <" + upstream + "> ;\n");
         w.write("    prov:generatedAtTime " + time(now) + " ;\n");
+        w.write("    prov:wasAttributedTo <../../index#estatwrap> ;\n");
         w.write("    prov:wasGeneratedBy <#transformation> .\n\n");
         w.write("<#transformation>\n");
         w.write("    a prov:Activity ;\n");
         w.write("    rdfs:label \"Comext SDMX to RDF transformation\" ;\n");
         w.write("    prov:used <" + upstream + "> ;\n");
-        w.write("    prov:wasAssociatedWith <#estatwrap> ;\n");
+        w.write("    prov:wasAssociatedWith <../../index#estatwrap> ;\n");
         w.write("    prov:endedAtTime " + time(now) + " .\n\n");
-        w.write("<#estatwrap>\n");
+        w.write("<../../index#estatwrap>\n");
         w.write("    a prov:SoftwareAgent ;\n");
         w.write("    rdfs:label \"Linked Eurostat (estatwrap)\" ;\n");
         w.write("    foaf:homepage <../../> ;\n");

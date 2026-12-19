@@ -25,6 +25,7 @@
         <dcterms:description>Comprehensive catalog of all SKOS concept schemes (codelists) available in the Eurostat system</dcterms:description>
         <rdfs:seeAlso rdf:resource="https://ec.europa.eu/eurostat/api/dissemination/files/inventory?type=codelist"/>
         <prov:wasGeneratedBy rdf:resource="#transformation"/>
+        <prov:wasAttributedTo rdf:resource="index#estatwrap"/>
         <foaf:topic rdf:resource="#catalog"/>
       </rdf:Description>
 
@@ -53,12 +54,12 @@
       <prov:Activity rdf:about="#transformation">
         <rdfs:label>Eurostat Codelists Inventory to RDF Transformation</rdfs:label>
         <prov:used rdf:resource="https://ec.europa.eu/eurostat/api/dissemination/files/inventory?type=codelist"/>
-        <prov:wasAssociatedWith rdf:resource="#estatwrap"/>
+        <prov:wasAssociatedWith rdf:resource="index#estatwrap"/>
         <dcterms:date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="current-dateTime()"/></dcterms:date>
       </prov:Activity>
 
       <!-- PROV: Agent (estatwrap service) -->
-      <prov:SoftwareAgent rdf:about="#estatwrap">
+      <prov:SoftwareAgent rdf:about="index#estatwrap">
         <rdfs:label>Linked Eurostat (estatwrap)</rdfs:label>
         <foaf:homepage rdf:resource="./"/>
         <dcterms:description>Service for converting Eurostat data to RDF</dcterms:description>

@@ -46,6 +46,7 @@ run offline, for example `mvn -o test -Dtest='DaTurtleTest,UpstreamHealthTest'`.
 | `/comext/da/{id}`, `/comext/ds/{id}`, `/comext/cl/{id}` | `ComextServlet` | Eurostat Comext (EU trade in goods, its own SDMX 3.0 API), as Turtle: observations of one reporter with codes and units described inline; structure; code list. See `uri-templates.md` |
 | `/feed.rdf` | `FeedServlet` | Eurostat update feed as RSS 1.0 |
 | `/sparql` | `SparqlServlet` | Jena ARQ over the `FROM` graphs, fetched back through this wrapper |
+| `/index`, `/index.ttl`, `/index.rdf` | `IndexServlet` | the wrapper (`#estatwrap`, the agent every document is attributed to), catalog, datasets, search templates; from `src/main/resources/index.ttl` |
 | `/status`, `/status.json` | `StatusServlet` | what the wrapper has seen of Eurostat (`UpstreamHealth`) |
 | `/id/{id}`, `/page/{id}`, `/vis/timeline` | `IdentifierServlet`, `PageServlet`, `TimelineServlet` | HTML landing page, dataset page, old ProtoVis timeline |
 

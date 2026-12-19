@@ -23,18 +23,19 @@
         <dcterms:description>RSS/RDF feed of recent Eurostat dataset update events</dcterms:description>
         <prov:wasDerivedFrom rdf:resource="https://ec.europa.eu/eurostat/api/dissemination/catalogue/rss/en/statistics-update.rss"/>
         <prov:wasGeneratedBy rdf:resource="#transformation"/>
+        <prov:wasAttributedTo rdf:resource="index#estatwrap"/>
       </rdf:Description>
 
       <!-- PROV: Transformation activity -->
       <prov:Activity rdf:about="#transformation">
         <rdfs:label>Eurostat RSS to RDF Transformation</rdfs:label>
         <prov:used rdf:resource="https://ec.europa.eu/eurostat/api/dissemination/catalogue/rss/en/statistics-update.rss"/>
-        <prov:wasAssociatedWith rdf:resource="#estatwrap"/>
+        <prov:wasAssociatedWith rdf:resource="index#estatwrap"/>
         <dcterms:date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="current-dateTime()"/></dcterms:date>
       </prov:Activity>
 
       <!-- PROV: Agent (estatwrap service) -->
-      <prov:SoftwareAgent rdf:about="#estatwrap">
+      <prov:SoftwareAgent rdf:about="index#estatwrap">
         <rdfs:label>Linked Eurostat (estatwrap)</rdfs:label>
         <rdfs:seeAlso rdf:resource="./"/>
         <dcterms:description>Service for converting Eurostat data to RDF</dcterms:description>
