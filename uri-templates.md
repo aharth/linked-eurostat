@@ -64,7 +64,7 @@ https://ec.europa.eu/eurostat/api/dissemination/
 - `/index`, `/index.ttl`, `/index.rdf` - Where a client starts: the wrapper
   (`#estatwrap`), the catalog (`#catalog`), its datasets (`#eurostat`, `#comext`) and
   their `hydra:search` templates. Never calls upstream. `/index` negotiates, Turtle by
-  default.
+  default. `/` redirects there (303) when `Accept` prefers RDF to HTML.
 - `/status`, `/status.json` - What the wrapper has seen of Eurostat per kind of
   call (`data`, `structure`, `catalogue`, `self`) and the TOC; never calls
   upstream. 200 when data is servable, else 503.

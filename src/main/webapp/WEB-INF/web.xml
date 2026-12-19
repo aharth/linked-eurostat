@@ -28,6 +28,17 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
+  <!-- "/" with an Accept that prefers RDF: 303 to index; else the landing page. Before the
+       limiter, so the redirect spends no budget. -->
+  <filter>
+    <filter-name>rootconneg</filter-name>
+    <filter-class>com.ontologycentral.estatwrap.webapp.RootConnegFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>rootconneg</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
   <filter>
     <filter-name>ratelimit</filter-name>
     <filter-class>com.ontologycentral.estatwrap.webapp.RateLimitFilter</filter-class>

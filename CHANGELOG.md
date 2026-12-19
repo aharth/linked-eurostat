@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-19] / sends RDF clients to /index
+
+- A request for `/` whose `Accept` ranks Turtle or RDF/XML above HTML gets a `303` to
+  `index` (`RootConnegFilter`, as in the sibling wrappers). Browsers, `*/*` and no
+  `Accept` still get the landing page. `/` sends `Vary: Accept`.
+
 ## [2026-12-19] The version names the commit
 
 - `/index`, the landing page's footer and the User-Agent show

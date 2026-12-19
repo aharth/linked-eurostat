@@ -58,7 +58,8 @@ git checkout. The POM's `1.0.0-SNAPSHOT` only names the artifacts.
 | `/status`, `/status.json` | `StatusServlet` | what the wrapper has seen of Eurostat (`UpstreamHealth`) |
 | `/id/{id}`, `/page/{id}`, `/vis/timeline` | `IdentifierServlet`, `PageServlet`, `TimelineServlet` | HTML landing page, dataset page, old ProtoVis timeline |
 
-Filters on `/*`: `CorsFilter`, then `RateLimitFilter` (per-address limits, plus
+Filters on `/*`: `CorsFilter`, `RootConnegFilter` (`/` with an RDF `Accept`: 303 to
+`index`), then `RateLimitFilter` (per-address limits, plus
 a daily SPARQL limit; client IP is the last `X-Forwarded-For` value; bearer keys
 from `keys-dir` / `api-keys`, filled in from `~/.m2/settings.xml` at build time).
 
