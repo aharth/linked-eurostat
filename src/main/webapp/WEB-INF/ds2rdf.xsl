@@ -194,6 +194,16 @@
             <xsl:if test="@position">
               <qb:order rdf:datatype="http://www.w3.org/2001/XMLSchema#integer"><xsl:value-of select="@position"/></qb:order>
             </xsl:if>
+            <!-- The shared dimensions that /index names for area and period. Only geo: a second
+                 country (partner, citizen) is not the area the figure is about. -->
+            <xsl:choose>
+              <xsl:when test="@id = 'geo'">
+                <rdfs:subPropertyOf rdf:resource="http://purl.org/linked-data/sdmx/2009/dimension#refArea"/>
+              </xsl:when>
+              <xsl:when test="local-name() = 'TimeDimension' or @id = 'TIME_PERIOD'">
+                <rdfs:subPropertyOf rdf:resource="http://purl.org/linked-data/sdmx/2009/dimension#refPeriod"/>
+              </xsl:when>
+            </xsl:choose>
             <!-- Add rdfs:range based on dimension type -->
             <xsl:choose>
               <xsl:when test="s:LocalRepresentation/s:Enumeration">

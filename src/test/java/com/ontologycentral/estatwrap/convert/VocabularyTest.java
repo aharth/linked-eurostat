@@ -114,6 +114,21 @@ public class VocabularyTest {
                 new ToC(new ByteArrayInputStream(tree.getBytes("UTF-8")), "UTF-8").convert());
     }
 
+    /** /index names refArea and refPeriod; the structures tie their own dimensions to them. */
+    @Test
+    public void areaAndPeriodAreTiedToTheSharedDimensions() throws Exception {
+        Model m = convert("ds2rdf.xsl", new StreamSource(new StringReader(
+                "<s:DataStructure xmlns:s='http://www.sdmx.org/resources/sdmxml/schemas/v3_0/structure' id='X'>"
+                + "<s:DataStructureComponents><s:DimensionList><s:Dimension id='geo'/><s:Dimension id='partner'/>"
+                + "<s:TimeDimension id='TIME_PERIOD'/></s:DimensionList></s:DataStructureComponents>"
+                + "</s:DataStructure>")));
+        String sdmx = "http://purl.org/linked-data/sdmx/2009/dimension#";
+        var sub = m.getProperty("http://www.w3.org/2000/01/rdf-schema#subPropertyOf");
+        assertTrue(m.contains(m.getResource(BASE + "doc#dim-geo"), sub, m.getResource(sdmx + "refArea")));
+        assertTrue(m.contains(m.getResource(BASE + "doc#dim-TIME_PERIOD"), sub, m.getResource(sdmx + "refPeriod")));
+        assertEquals(2, m.listStatements(null, sub, (org.apache.jena.rdf.model.RDFNode) null).toList().size());
+    }
+
     @Test
     public void noStylesheetWritesATermThatDoesNotExist() throws Exception {
         for (File f : new File("src/main/webapp/WEB-INF").listFiles((d, n) -> n.endsWith(".xsl"))) {

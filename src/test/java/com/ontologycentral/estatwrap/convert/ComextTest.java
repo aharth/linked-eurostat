@@ -234,6 +234,11 @@ public class ComextTest {
             assertTrue(p, ds.contains(r, RDF.type, (org.apache.jena.rdf.model.RDFNode) null));
             assertTrue(p, data.contains(null, data.getProperty(DIM + p)));
         }
+        String sdmx = "http://purl.org/linked-data/sdmx/2009/dimension#";
+        var sub = ds.getProperty("http://www.w3.org/2000/01/rdf-schema#subPropertyOf");
+        assertTrue(ds.contains(ds.getResource(DIM + "dim-reporter"), sub, ds.getResource(sdmx + "refArea")));
+        assertTrue(ds.contains(ds.getResource(DIM + "dim-TIME_PERIOD"), sub, ds.getResource(sdmx + "refPeriod")));
+        assertEquals(2, ds.listStatements(null, sub, (org.apache.jena.rdf.model.RDFNode) null).toList().size());
         assertTrue(ds.contains(ds.getResource(DIM + "dim-product"), ds.getProperty(QB + "codeList"),
                 ds.getResource(ROOT + "cl/cxt_nc#cl")));
         assertTrue(ds.contains(ds.getResource(DIM + "unit-EUR"), RDF.type, ds.getResource(SKOS + "Concept")));

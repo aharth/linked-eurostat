@@ -583,6 +583,11 @@ public final class Comext {
             w.write("    a qb:DimensionProperty" + (d.coded() ? ", qb:CodedProperty" : "") + " ;\n");
             w.write("    dcterms:identifier " + lit(d.id()) + " ;\n");
             w.write("    rdfs:label " + lit(d.id()));
+            // the shared dimensions that /index names; partner is not the area the figure is about
+            if (d.id().equals(REPORTER) || d.time()) {
+                w.write(" ;\n    rdfs:subPropertyOf <http://purl.org/linked-data/sdmx/2009/dimension#"
+                        + (d.time() ? "refPeriod" : "refArea") + ">");
+            }
             if (d.coded()) {
                 w.write(" ;\n    qb:codeList <../cl/" + fragment(clSegment(d.codelistId())) + "#cl> ;\n");
                 w.write("    rdfs:range skos:Concept");

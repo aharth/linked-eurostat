@@ -469,6 +469,10 @@ public class Da {
         ch.writeStartElement("qb:DataSet");
         ch.writeAttribute("rdf:about", "#ds");
 
+        ch.writeStartElement("dcterms:identifier");
+        ch.writeCharacters(id);
+        ch.writeEndElement();
+
         ch.writeStartElement("rdfs:comment");
         ch.writeCharacters(
                 "Source: Eurostat (https://ec.europa.eu/eurostat) via Linked Eurostat.");
@@ -544,6 +548,7 @@ public class Da {
 
         writer.write("<" + id + "#ds>\n");
         writer.write("    a qb:DataSet ;\n");
+        writer.write("    dcterms:identifier \"" + id + "\" ;\n");
         writer.write("    rdfs:comment \"Source: Eurostat (https://ec.europa.eu/eurostat) via Linked Eurostat.\" ;\n");
         writer.write("    foaf:page <" + id + "> ;\n");
         writer.write("    foaf:homepage <https://ec.europa.eu/eurostat/web/products-datasets/-/" + id + "> ;\n");

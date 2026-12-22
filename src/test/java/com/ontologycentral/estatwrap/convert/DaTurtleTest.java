@@ -47,6 +47,7 @@ public class DaTurtleTest {
         Model m = parse(turtle(), DOC + "?geo=DE254,DE255");
         Resource ds = m.getResource(DOC + "#ds");
         assertTrue(m.contains(ds, RDF.type, m.getResource("http://purl.org/linked-data/cube#DataSet")));
+        assertTrue(m.contains(ds, m.getProperty("http://purl.org/dc/terms/identifier"), "demo_r_pjanaggr3"));
         assertEquals(4, m.listSubjectsWithProperty(
                 m.getProperty("http://purl.org/linked-data/cube#dataSet"), ds).toList().size());
         assertTrue(m.contains(null, m.getProperty("http://www.w3.org/ns/prov#used"), m.getResource(UPSTREAM)));

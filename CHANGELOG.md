@@ -1,5 +1,18 @@
 # Changelog
 
+## [2026-12-22] /index describes its lookups like the other statistics wrappers
+
+- The `hydra:search` templates are now on `<index>` itself, no longer on the two datasets,
+  and have names (`index#search-dataset`, ...). New: `cl/{id}` and `comext/cl/{id}`.
+- Every variable has a comment, `sh:pattern` and an example. `reporter` has the property
+  `sdmx-dimension:refArea` and `TIME_PERIOD` `sdmx-dimension:refPeriod`, instead of the
+  dimensions of DS-045409. `da/{id}` returns `qb:DataSet`.
+- The catalog and both datasets have a `dcterms:title`; the dissemination database names
+  `toc.rdf` as its `void:rootResource`.
+- `/ds`: `#dim-geo` is `rdfs:subPropertyOf` `sdmx-dimension:refArea`, `#dim-TIME_PERIOD` of
+  `sdmx-dimension:refPeriod`; the same for `reporter` and `TIME_PERIOD` in `/comext/ds`.
+- `/da`: the dataset has its `dcterms:identifier`.
+
 ## [2026-12-19] Terms that no vocabulary defines, replaced
 
 - `/df`: `dcat:temporalCoverage` is now `dcterms:temporal`, one period with start and end

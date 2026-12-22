@@ -10,8 +10,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.RDFNode;
+import org.apache.jena.rdf.model.Resource;
+import org.apache.jena.rdf.model.Statement;
 import org.junit.Test;
 
 /** /index in both forms. No network. */
@@ -41,6 +48,39 @@ public class IndexServletTest {
             assertFalse(s, s.contains("estatwrap.invalid"));
             assertFalse(s, s.contains("wunderfacts.com"));
             assertFalse("not filled in: " + s, s.contains("${") || s.contains("@CODE@") || s.contains("@TIME@"));
+        }
+    }
+
+    /** The statistics wrappers' pattern: templates on the index, every variable described, examples valid. */
+    @Test
+    public void describesEveryTemplateVariable() throws Exception {
+        Model m = parse(IndexServlet.turtle(), ROOT + "index", "TURTLE");
+        String hydra = "http://www.w3.org/ns/hydra/core#";
+        List<Statement> searches = m.listStatements(null, m.getProperty(hydra + "search"), (RDFNode) null).toList();
+        assertEquals(4, searches.size());
+        for (Statement s : searches) {
+            assertEquals(ROOT + "index", s.getSubject().getURI());
+            Resource t = s.getResource();
+            Set<String> inTemplate = new TreeSet<>();
+            Matcher braces = Pattern.compile("\\{\\??([^}]*)\\}")
+                    .matcher(t.getRequiredProperty(m.getProperty(hydra + "template")).getString());
+            while (braces.find()) {
+                inTemplate.addAll(List.of(braces.group(1).split(",")));
+            }
+            Set<String> mapped = new TreeSet<>();
+            for (Statement ms : t.listProperties(m.getProperty(hydra + "mapping")).toList()) {
+                Resource v = ms.getResource();
+                String name = v.getRequiredProperty(m.getProperty(hydra + "variable")).getString();
+                mapped.add(name);
+                v.getRequiredProperty(m.getProperty(hydra + "required")).getBoolean();
+                String pattern = v.getRequiredProperty(m.getProperty("http://www.w3.org/ns/shacl#pattern")).getString();
+                String example = v.getRequiredProperty(
+                        m.getProperty("http://www.w3.org/2004/02/skos/core#example")).getString();
+                assertTrue(name + ": " + example, Pattern.compile(pattern).matcher(example).matches());
+                assertEquals(name, name.equals("level") ? 0 : 1,
+                        v.listProperties(m.getProperty(hydra + "property")).toList().size());
+            }
+            assertEquals(inTemplate, mapped);
         }
     }
 
