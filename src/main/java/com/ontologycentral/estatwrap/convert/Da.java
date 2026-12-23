@@ -28,6 +28,9 @@ public class Da {
     /** One value per dimension, from the first observation: the templates' skos:example. */
     Map<String, String> _examples = new java.util.LinkedHashMap<>();
 
+    /** SDMX's published codes for the status of an observation, up to the letter. */
+    static final String OBS_STATUS = "http://purl.org/linked-data/sdmx/2009/code#obsStatus-";
+
     public static int MAX_COLS = 8 * 10;
     public static int MAX_ROWS = 1024 * 8 * 10;
 
@@ -129,6 +132,11 @@ public class Da {
                 if (cell.flag() != null) {
                     out.writeStartElement("dim:attr-OBS_FLAG");
                     out.writeAttribute("rdf:resource", getSdmx3IdentifierUri("obs_flag", cell.flag()));
+                    out.writeEndElement();
+                }
+                for (char status : cell.obsStatus()) {
+                    out.writeStartElement("sdmx-attribute:obsStatus");
+                    out.writeAttribute("rdf:resource", OBS_STATUS + status);
                     out.writeEndElement();
                 }
                 if (cell.conf() != null) {
@@ -251,6 +259,9 @@ public class Da {
                 if (cell.flag() != null) {
                     last.add("dim:attr-OBS_FLAG <" + getSdmx3IdentifierUri("obs_flag", cell.flag()) + ">");
                 }
+                for (char status : cell.obsStatus()) {
+                    last.add("sdmx-attribute:obsStatus <" + OBS_STATUS + status + ">");
+                }
                 if (cell.conf() != null) {
                     last.add("dim:attr-CONF_STATUS <" + getSdmx3IdentifierUri("conf_status", cell.conf()) + ">");
                 }
@@ -313,6 +324,26 @@ public class Da {
                 }
             }
             return new Cell(value, flag, conf, notes);
+        }
+
+        /**
+         * The flags that SDMX has a published code for, one each: {@code be} gives B and E. The
+         * others (d, n, u) are only in Eurostat's own flag. A missing value ({@code :}, m) gets
+         * no M: it shows by having no value.
+         */
+        List<Character> obsStatus() {
+            List<Character> codes = new java.util.ArrayList<>();
+            for (char c : flag == null ? new char[0] : flag.toCharArray()) {
+                switch (c) {
+                    case 'b' -> codes.add('B');
+                    case 'e' -> codes.add('E');
+                    case 'f' -> codes.add('F');
+                    case 'i' -> codes.add('I');
+                    case 'p' -> codes.add('P');
+                    default -> { } // no published code; the flag itself is written as it is
+                }
+            }
+            return codes;
         }
 
         /** The names in Eurostat's code list OBS_FLAG. */
@@ -479,6 +510,7 @@ public class Da {
         ch.writeNamespace("foaf", "http://xmlns.com/foaf/0.1/");
         ch.writeNamespace("qb", "http://purl.org/linked-data/cube#");
         ch.writeNamespace("sdmx-measure", "http://purl.org/linked-data/sdmx/2009/measure#");
+        ch.writeNamespace("sdmx-attribute", "http://purl.org/linked-data/sdmx/2009/attribute#");
         ch.writeNamespace("dcterms", "http://purl.org/dc/terms/");
         ch.writeNamespace("dim", "../ds/" + id + "#");
 
@@ -563,6 +595,7 @@ public class Da {
         writer.write("@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n");
         writer.write("@prefix qb: <http://purl.org/linked-data/cube#> .\n");
         writer.write("@prefix sdmx-measure: <http://purl.org/linked-data/sdmx/2009/measure#> .\n");
+        writer.write("@prefix sdmx-attribute: <http://purl.org/linked-data/sdmx/2009/attribute#> .\n");
         writer.write("@prefix dcterms: <http://purl.org/dc/terms/> .\n");
         writer.write("@prefix prov: <http://www.w3.org/ns/prov#> .\n");
         writer.write("@prefix hydra: <http://www.w3.org/ns/hydra/core#> .\n");

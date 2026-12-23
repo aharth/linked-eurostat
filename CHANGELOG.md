@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-12-23] /da: flags also as SDMX's observation status
+
+- Flagged observations have `sdmx-attribute:obsStatus` with SDMX's published code, by the
+  rule the statistics wrappers agreed on: b `B` (break), e `E` (estimated), f `F` (forecast),
+  i `I` (imputed), p `P` (provisional); one triple per flag, so `be` gives two.
+- d, n and u have no such code and are only in `#attr-OBS_FLAG`, which is unchanged. No
+  status does not mean "normal": Eurostat states none, or one of these. Missing values get
+  no `M`.
+- `/ds` lists it as an optional `qb:attribute`.
+
 ## [2026-12-23] /da: numbers without their flags; /ds: the dataset's filters
 
 - **Changed: a flagged value is a number.** `/da` wrote `"-1.0 p"`, a string; it is now the

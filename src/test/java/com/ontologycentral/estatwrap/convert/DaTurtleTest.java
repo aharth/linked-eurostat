@@ -146,7 +146,40 @@ public class DaTurtleTest {
         cell(m, "2020", null, "b", "C", ": (not available)", "b (break in time series)", "C (confidential)");
         cell(m, "2021", null, null, "C", ": (not available)", "C (confidential)");
         cell(m, "2022", "1500", null, null);
+        status(m, "2017", "P");
+        status(m, "2018", "B", "E");
+        status(m, "2019"); // missing: no M
+        status(m, "2020", "B");
+        status(m, "2021");
+        status(m, "2022");
         cell(m, "2023", null, null, null, "No value: Eurostat has \"x7\", which is not a number.");
+    }
+
+    /** Every flag Eurostat has: SDMX's code where there is one, by meaning. */
+    @Test
+    public void onlyFlagsWithAPublishedCodeAreObsStatus() {
+        String all = "";
+        for (String f : List.of("b", "d", "e", "f", "i", "m", "n", "p", "u")) {
+            for (char c : Da.Cell.parse("1 " + f, "x").obsStatus()) {
+                all += f + c + " ";
+            }
+        }
+        assertEquals("bB eE fF iI pP ", all);
+        assertEquals(List.of('E'), Da.Cell.parse("1 de", "x").obsStatus());
+        assertEquals(List.of(), Da.Cell.parse(": @C", "x").obsStatus());
+    }
+
+    private static void status(Model m, String year, String... codes) {
+        Resource o = m.listSubjectsWithProperty(
+                m.getProperty("https://estatwrap.example/ds/x#dim-TIME_PERIOD"), year).next();
+        Set<String> found = new HashSet<>();
+        o.listProperties(m.getProperty("http://purl.org/linked-data/sdmx/2009/attribute#obsStatus"))
+                .forEach(s -> found.add(s.getResource().getURI()));
+        Set<String> expected = new HashSet<>();
+        for (String c : codes) {
+            expected.add("http://purl.org/linked-data/sdmx/2009/code#obsStatus-" + c);
+        }
+        assertEquals(year, expected, found);
     }
 
     private static void cell(Model m, String year, String value, String flag, String conf, String... notes) {
@@ -180,5 +213,6 @@ public class DaTurtleTest {
         assertEquals(4, doc.getElementsByTagName("dim:measure-OBS_VALUE").getLength());
         assertEquals("523734", doc.getElementsByTagName("dim:measure-OBS_VALUE").item(0).getTextContent());
         assertEquals(2, doc.getElementsByTagName("dim:attr-OBS_FLAG").getLength());
+        assertEquals(2, doc.getElementsByTagName("sdmx-attribute:obsStatus").getLength());
     }
 }

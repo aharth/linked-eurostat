@@ -57,6 +57,7 @@ https://ec.europa.eu/eurostat/api/dissemination/
   - Advertised in each `/da/{id}` document as `<{id}#ds> hydra:search`, and in `/ds/{id}`.
   - `#measure-OBS_VALUE` is an `xsd:decimal`, absent where Eurostat has `:`. Flags are apart:
     `#attr-OBS_FLAG` (`/cl/obs_flag#code-p`), `#attr-CONF_STATUS` (`/cl/conf_status#code-C`).
+    The flags b, e, f, i and p are also `sdmx-attribute:obsStatus` with SDMX's code, one triple each.
 - `/toc.html` / `/toc.rdf` - Table of Contents (Datasets Catalog)
   - → `/catalogue/toc/xml`
 - `/codelists.html` / `/codelists.rdf` - Codelists Inventory (SKOS Concept Schemes Catalog)
@@ -80,7 +81,7 @@ https://ec.europa.eu/eurostat/api/dissemination/
 ### Additional Parameter Definitions
 
 - `{clid}` - Codelist identifier (e.g., `CL_GEO`, `CL_TIME`, `CL_FREQ`) - component ID with "CL_" prefix
-- `{compid}` - Component identifier (e.g., `FREQ`, `GEO`, `OBS_STATUS`, `OBS_VALUE`) - raw SDMX component ID
+- `{compid}` - Component identifier (e.g., `FREQ`, `GEO`, `OBS_FLAG`, `OBS_VALUE`) - raw SDMX component ID
 - `{value}` - Code or concept value (e.g., `EU27`, `AT`, `2020`, `A` for annual frequency)
 
 **Parameter Relationships:** For a geographic dimension:
@@ -102,7 +103,7 @@ https://ec.europa.eu/eurostat/api/dissemination/
 - `/cs/{id}#concept-{value}` - Individual concepts (e.g., `#concept-2020`)
 - `/ds/{id}#component-{compid}` - Data structure components (e.g., `#component-FREQ`)
 - `/ds/{id}#dim-{compid}` - Dimension properties (e.g., `#dim-GEO`)
-- `/ds/{id}#attr-{compid}` - Attribute properties (e.g., `#attr-OBS_STATUS`)
+- `/ds/{id}#attr-{compid}` - Attribute properties (e.g., `#attr-OBS_FLAG`)
 - `/ds/{id}#measure-{compid}` - Measure properties (e.g., `#measure-OBS_VALUE`)
 
 ## Semantic Model

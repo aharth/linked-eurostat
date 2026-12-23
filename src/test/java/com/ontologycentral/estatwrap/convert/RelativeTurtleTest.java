@@ -111,6 +111,11 @@ public class RelativeTurtleTest {
         }
         assertEquals(xsd + "decimal",
                 m.getResource(ds + "measure-OBS_VALUE").getProperty(range).getResource().getURI());
+        var status = m.getResource(ds + "component-obsStatus");
+        assertTrue(m.contains(m.getResource(ds + "ds"), m.getProperty(qb + "component"), status));
+        assertEquals("http://purl.org/linked-data/sdmx/2009/attribute#obsStatus",
+                status.getProperty(m.getProperty(qb + "attribute")).getResource().getURI());
+        assertFalse(status.getProperty(m.getProperty(qb + "componentRequired")).getBoolean());
     }
 
     /** The filters of /da/{id}, for a client that has not loaded the data. */

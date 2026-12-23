@@ -296,6 +296,15 @@
   <!-- Template for Attributes -->
   <xsl:template match='s:AttributeList'>
     <xsl:apply-templates select="s:Attribute"/>
+    <!-- Not Eurostat's: /da gives the flags that SDMX has a code for also as obsStatus -->
+    <xsl:if test="s:Attribute/@id = 'OBS_FLAG'">
+      <qb:component>
+        <qb:ComponentSpecification rdf:about="#component-obsStatus">
+          <qb:attribute rdf:resource="http://purl.org/linked-data/sdmx/2009/attribute#obsStatus"/>
+          <qb:componentRequired rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</qb:componentRequired>
+        </qb:ComponentSpecification>
+      </qb:component>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template match='s:Attribute'>
