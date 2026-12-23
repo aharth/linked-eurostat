@@ -1,5 +1,24 @@
 # Changelog
 
+## [2026-12-23] /da: numbers without their flags; /ds: the dataset's filters
+
+- **Changed: a flagged value is a number.** `/da` wrote `"-1.0 p"`, a string; it is now the
+  `xsd:decimal` `-1.0` with `ds/{id}#attr-OBS_FLAG` `cl/obs_flag#code-p`. Confidentiality
+  (`: @C`) is `#attr-CONF_STATUS` `cl/conf_status#code-C`. The `rdfs:comment` stays, one per flag.
+- **Changed: a missing value has no value triple.** It was the string `":"`; the observation
+  is still there and says `: (not available)` in an `rdfs:comment`.
+- `/ds/{id}` has the `hydra:search` of the dataset (`../da/{id}#ds`) with its dimensions as
+  filters, as at the end of `/da/{id}`.
+- `/ds` declares what `/da` has: dimensions are `qb:DimensionProperty` (with a code list also
+  `qb:CodedProperty`, before the only type), the range of `#dim-TIME_PERIOD` is `xsd:string`
+  (was `xsd:gYear`), of `#measure-OBS_VALUE` `xsd:decimal` (was `xsd:double`).
+- Fixed: the CLI's RDF/XML of `-da` was not well-formed (a path as element name).
+
+## [2026-12-23] /index lists the classes of the datasets' members
+
+- Both datasets have `void:class`: `qb:DataSet`, `qb:Observation`,
+  `qb:DataStructureDefinition`, `skos:ConceptScheme`, `skos:Concept`. No counts.
+
 ## [2026-12-22] /index describes its lookups like the other statistics wrappers
 
 - The `hydra:search` templates are now on `<index>` itself, no longer on the two datasets,

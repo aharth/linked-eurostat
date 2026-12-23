@@ -54,7 +54,9 @@ https://ec.europa.eu/eurostat/api/dissemination/
   - Codes match exactly; a comma lists alternatives. `TIME_PERIOD` also takes
     `ge:`, `gt:`, `le:`, `lt:`, and `+` for a range (`ge:2015+le:2020`).
   - No prefixes, no filter on values: Eurostat answers 400 to both.
-  - Advertised in each `/da/{id}` document as `<{id}#ds> hydra:search`.
+  - Advertised in each `/da/{id}` document as `<{id}#ds> hydra:search`, and in `/ds/{id}`.
+  - `#measure-OBS_VALUE` is an `xsd:decimal`, absent where Eurostat has `:`. Flags are apart:
+    `#attr-OBS_FLAG` (`/cl/obs_flag#code-p`), `#attr-CONF_STATUS` (`/cl/conf_status#code-C`).
 - `/toc.html` / `/toc.rdf` - Table of Contents (Datasets Catalog)
   - → `/catalogue/toc/xml`
 - `/codelists.html` / `/codelists.rdf` - Codelists Inventory (SKOS Concept Schemes Catalog)

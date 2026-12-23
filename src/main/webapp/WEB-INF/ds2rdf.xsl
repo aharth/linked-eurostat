@@ -9,6 +9,8 @@
    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
    xmlns:foaf="http://xmlns.com/foaf/0.1/"
    xmlns:prov="http://www.w3.org/ns/prov#"
+   xmlns:hydra="http://www.w3.org/ns/hydra/core#"
+   xmlns:sh="http://www.w3.org/ns/shacl#"
    xmlns:m="http://www.sdmx.org/resources/sdmxml/schemas/v3_0/message"
    xmlns:s="http://www.sdmx.org/resources/sdmxml/schemas/v3_0/structure"
    xmlns:c="http://www.sdmx.org/resources/sdmxml/schemas/v3_0/common"
@@ -112,6 +114,9 @@
 
       <!-- Process data structures -->
       <xsl:apply-templates select="m:Structures/s:DataStructures"/>
+      <xsl:for-each select="m:Structures/s:DataStructures/s:DataStructure">
+        <xsl:call-template name="search"/>
+      </xsl:for-each>
 
       <!-- Process other elements -->
       <xsl:apply-templates/>
@@ -170,6 +175,54 @@
     </qb:DataStructureDefinition>
   </xsl:template>
 
+  <!-- The filters of the dataset, the same as at the end of /da/{id}, so that a client learns of
+       them without loading the data. The patterns are DataFilter's (a test compares them). -->
+  <xsl:template name="search">
+    <xsl:variable name="id" select="translate(@id, $uppercase, $lowercase)"/>
+    <xsl:variable name="dims" select="s:DataStructureComponents/s:DimensionList/*[self::s:Dimension or self::s:TimeDimension]"/>
+    <qb:DataSet rdf:about="../da/{$id}#ds">
+      <qb:structure rdf:resource="#ds"/>
+      <hydra:search>
+        <hydra:IriTemplate>
+          <hydra:template>
+            <xsl:value-of select="concat('../da/', $id, '{?')"/>
+            <xsl:for-each select="$dims">
+              <xsl:if test="position() &gt; 1">,</xsl:if>
+              <xsl:value-of select="@id"/>
+            </xsl:for-each>
+            <xsl:text>}</xsl:text>
+          </hydra:template>
+          <hydra:variableRepresentation rdf:resource="http://www.w3.org/ns/hydra/core#BasicRepresentation"/>
+          <rdfs:comment>Observations restricted by dimension codes (skos:Concept in the qb:codeList of each dimension; the code is what follows "#code-"), matched exactly by Eurostat. A comma lists alternatives (geo=DE,HU). TIME_PERIOD also takes ge:, gt:, le:, lt:, and + for a range (ge:2015+le:2020). No prefix matching and no filter on values: Eurostat supports neither.</rdfs:comment>
+          <xsl:for-each select="$dims">
+            <hydra:mapping>
+              <hydra:IriTemplateMapping>
+                <hydra:variable><xsl:value-of select="@id"/></hydra:variable>
+                <hydra:required rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</hydra:required>
+                <hydra:property rdf:resource="#dim-{@id}"/>
+                <xsl:choose>
+                  <xsl:when test="@id = 'TIME_PERIOD'">
+                    <sh:pattern>^((ge|gt|le|lt):)?[0-9]{4}[0-9A-Z-]*([+,]((ge|gt|le|lt):)?[0-9]{4}[0-9A-Z-]*)*$</sh:pattern>
+                    <skos:example>ge:2015</skos:example>
+                  </xsl:when>
+                  <xsl:otherwise>
+                    <sh:pattern>^[A-Za-z0-9_-]+(,[A-Za-z0-9_-]+)*$</sh:pattern>
+                  </xsl:otherwise>
+                </xsl:choose>
+              </hydra:IriTemplateMapping>
+            </hydra:mapping>
+          </xsl:for-each>
+          <hydra:operation>
+            <hydra:Operation>
+              <hydra:method>GET</hydra:method>
+              <hydra:returns rdf:resource="http://purl.org/linked-data/cube#Observation"/>
+            </hydra:Operation>
+          </hydra:operation>
+        </hydra:IriTemplate>
+      </hydra:search>
+    </qb:DataSet>
+  </xsl:template>
+
   <!-- Template for Names -->
   <xsl:template match='s:DataStructure/c:Name'>
     <rdfs:label>
@@ -188,8 +241,11 @@
       <qb:ComponentSpecification>
         <xsl:attribute name="rdf:about">#component-<xsl:value-of select="@id"/></xsl:attribute>
         <qb:dimension>
-          <qb:CodedProperty>
+          <qb:DimensionProperty>
             <xsl:attribute name="rdf:about">#dim-<xsl:value-of select="@id"/></xsl:attribute>
+            <xsl:if test="s:LocalRepresentation/s:Enumeration">
+              <rdf:type rdf:resource="http://purl.org/linked-data/cube#CodedProperty"/>
+            </xsl:if>
             <dcterms:identifier><xsl:value-of select="@id"/></dcterms:identifier>
             <xsl:if test="@position">
               <qb:order rdf:datatype="http://www.w3.org/2001/XMLSchema#integer"><xsl:value-of select="@position"/></qb:order>
@@ -217,12 +273,8 @@
                   </xsl:attribute>
                 </qb:codeList>
               </xsl:when>
-              <xsl:when test="local-name() = 'TimeDimension' or @id = 'TIME_PERIOD'">
-                <!-- Time dimensions have appropriate time range -->
-                <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#gYear"/>
-              </xsl:when>
               <xsl:otherwise>
-                <!-- Default for other dimensions -->
+                <!-- Also the period: /da writes 2023, 2023-Q1 and 2023-01 as plain strings -->
                 <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
               </xsl:otherwise>
             </xsl:choose>
@@ -235,7 +287,7 @@
                 </xsl:attribute>
               </qb:concept>
             </xsl:if>
-          </qb:CodedProperty>
+          </qb:DimensionProperty>
         </qb:dimension>
       </qb:ComponentSpecification>
     </qb:component>
@@ -294,11 +346,9 @@
             <xsl:if test="s:LocalRepresentation/s:TextFormat/@textType">
               <rdfs:range>
                 <xsl:choose>
-                  <xsl:when test="s:LocalRepresentation/s:TextFormat/@textType = 'Double'">
-                    <xsl:attribute name="rdf:resource">http://www.w3.org/2001/XMLSchema#double</xsl:attribute>
-                  </xsl:when>
-                  <xsl:when test="s:LocalRepresentation/s:TextFormat/@textType = 'Integer'">
-                    <xsl:attribute name="rdf:resource">http://www.w3.org/2001/XMLSchema#integer</xsl:attribute>
+                  <!-- what /da writes, for every number -->
+                  <xsl:when test="s:LocalRepresentation/s:TextFormat/@textType = ('Double', 'Integer')">
+                    <xsl:attribute name="rdf:resource">http://www.w3.org/2001/XMLSchema#decimal</xsl:attribute>
                   </xsl:when>
                   <xsl:otherwise>
                     <xsl:attribute name="rdf:resource">http://www.w3.org/2001/XMLSchema#string</xsl:attribute>

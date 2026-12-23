@@ -93,6 +93,47 @@ public class RelativeTurtleTest {
                 m.getResource(ROOT + "cl/geo#cl-GEO")));
     }
 
+    /** The types and ranges are those of the values in /da. */
+    @Test
+    public void structureDeclaresWhatTheDataHas() throws Exception {
+        String qb = "http://purl.org/linked-data/cube#";
+        String xsd = "http://www.w3.org/2001/XMLSchema#";
+        String ds = ROOT + "ds/nama_10_gdp#";
+        Model m = parse(ds(), ROOT + "ds/nama_10_gdp", "RDF/XML");
+        var type = org.apache.jena.vocabulary.RDF.type;
+        var range = org.apache.jena.vocabulary.RDFS.range;
+        for (String d : java.util.List.of("freq", "unit", "na_item", "geo", "TIME_PERIOD")) {
+            var dim = m.getResource(ds + "dim-" + d);
+            boolean time = d.equals("TIME_PERIOD");
+            assertTrue(d, m.contains(dim, type, m.getResource(qb + "DimensionProperty")));
+            assertEquals(d, !time, m.contains(dim, type, m.getResource(qb + "CodedProperty")));
+            assertEquals(d, time ? xsd + "string" : SKOS + "Concept", dim.getProperty(range).getResource().getURI());
+        }
+        assertEquals(xsd + "decimal",
+                m.getResource(ds + "measure-OBS_VALUE").getProperty(range).getResource().getURI());
+    }
+
+    /** The filters of /da/{id}, for a client that has not loaded the data. */
+    @Test
+    public void structureHasTheSearchTemplateOfTheDataset() throws Exception {
+        String hydra = "http://www.w3.org/ns/hydra/core#";
+        Model m = parse(ds(), ROOT + "ds/nama_10_gdp", "RDF/XML");
+        var t = m.getResource(ROOT + "da/nama_10_gdp#ds").getProperty(m.getProperty(hydra + "search")).getResource();
+        assertEquals("../da/nama_10_gdp{?freq,unit,na_item,geo,TIME_PERIOD}",
+                t.getProperty(m.getProperty(hydra + "template")).getString());
+        var mappings = t.listProperties(m.getProperty(hydra + "mapping")).toList();
+        assertEquals(5, mappings.size());
+        for (var s : mappings) {
+            String v = s.getProperty(m.getProperty(hydra + "variable")).getString();
+            var dim = s.getProperty(m.getProperty(hydra + "property")).getResource();
+            assertEquals(ROOT + "ds/nama_10_gdp#dim-" + v, dim.getURI());
+            assertTrue(v, m.contains(null, m.getProperty("http://purl.org/linked-data/cube#dimension"), dim));
+            assertEquals(v.equals("TIME_PERIOD") ? com.ontologycentral.estatwrap.DataFilter.TIME_PATTERN
+                    : com.ontologycentral.estatwrap.DataFilter.CODE_PATTERN,
+                    s.getProperty(m.getProperty("http://www.w3.org/ns/shacl#pattern")).getString());
+        }
+    }
+
     @Test
     public void codeListHasTheSameTriplesAndTheNames() throws Exception {
         byte[] xml = cl(templates("cl2rdf.xsl"));

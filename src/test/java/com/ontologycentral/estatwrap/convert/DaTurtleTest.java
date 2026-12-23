@@ -131,4 +131,54 @@ public class DaTurtleTest {
         assertFalse(m.listObjectsOfProperty(m.getResource(DOC + "#transformation"),
                 m.getProperty("http://www.w3.org/2000/01/rdf-schema#comment")).toList().toString().contains("Incomplete"));
     }
+
+    /** Cells as Eurostat writes them (nama_10_gdp, sbs_sc_ovw, 2026-12-23). */
+    @Test
+    public void flagsAreApartFromTheNumber() throws Exception {
+        String tsv = "freq,geo\\TIME_PERIOD\t2017 \t2018 \t2019 \t2020 \t2021 \t2022 \t2023 \n"
+                + "A,DE\t-1.0 p\t12 be\t: \t: b@C\t: @C\t1.5E3 \tx7 \n";
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        Da.convertWithSdmx3IdentifiersToTurtle(os, null, "x", new StringReader(tsv), UPSTREAM);
+        Model m = parse(os.toString(StandardCharsets.UTF_8), "https://estatwrap.example/da/x");
+        cell(m, "2017", "-1.0", "p", null, "p (provisional)");
+        cell(m, "2018", "12", "be", null, "b (break in time series)", "e (estimated)");
+        cell(m, "2019", null, null, null, ": (not available)");
+        cell(m, "2020", null, "b", "C", ": (not available)", "b (break in time series)", "C (confidential)");
+        cell(m, "2021", null, null, "C", ": (not available)", "C (confidential)");
+        cell(m, "2022", "1500", null, null);
+        cell(m, "2023", null, null, null, "No value: Eurostat has \"x7\", which is not a number.");
+    }
+
+    private static void cell(Model m, String year, String value, String flag, String conf, String... notes) {
+        String ds = "https://estatwrap.example/ds/x#";
+        String cl = "https://estatwrap.example/cl/";
+        Resource o = m.listSubjectsWithProperty(m.getProperty(ds + "dim-TIME_PERIOD"), year).next();
+        var v = o.getProperty(m.getProperty(ds + "measure-OBS_VALUE"));
+        assertEquals(year, value == null ? null : m.createTypedLiteral(value,
+                org.apache.jena.datatypes.xsd.XSDDatatype.XSDdecimal), v == null ? null : v.getObject());
+        var f = o.getProperty(m.getProperty(ds + "attr-OBS_FLAG"));
+        assertEquals(year, flag == null ? null : cl + "obs_flag#code-" + flag,
+                f == null ? null : f.getResource().getURI());
+        var c = o.getProperty(m.getProperty(ds + "attr-CONF_STATUS"));
+        assertEquals(year, conf == null ? null : cl + "conf_status#code-" + conf,
+                c == null ? null : c.getResource().getURI());
+        Set<String> comments = new HashSet<>();
+        o.listProperties(m.getProperty("http://www.w3.org/2000/01/rdf-schema#comment"))
+                .forEach(s -> comments.add(s.getString()));
+        assertEquals(year, Set.of(notes), comments);
+    }
+
+    /** The CLI's RDF/XML; its element names must be names. */
+    @Test
+    public void rdfXmlIsWellFormed() throws Exception {
+        java.io.StringWriter w = new java.io.StringWriter();
+        var ch = javax.xml.stream.XMLOutputFactory.newInstance().createXMLStreamWriter(w);
+        Da.convertWithSdmx3Identifiers(ch, null, "demo_r_pjanaggr3", new StringReader(TSV));
+        ch.close();
+        var doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new org.xml.sax.InputSource(new StringReader(w.toString())));
+        assertEquals(4, doc.getElementsByTagName("dim:measure-OBS_VALUE").getLength());
+        assertEquals("523734", doc.getElementsByTagName("dim:measure-OBS_VALUE").item(0).getTextContent());
+        assertEquals(2, doc.getElementsByTagName("dim:attr-OBS_FLAG").getLength());
+    }
 }

@@ -48,6 +48,7 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rights "Source: Eurostat. © European Union, 1995-today; reused under Eurostat's copyright notice (CC BY 4.0), which lists exceptions. Converted to RDF by Linked Eurostat; not a service of Eurostat."@en ;
     dcterms:source <https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/xml> ;
+    void:class qb:DataSet, qb:Observation, qb:DataStructureDefinition, skos:ConceptScheme, skos:Concept ;
     void:rootResource <toc.rdf> ;
     void:exampleResource <da/tag00038#ds> .
 
@@ -60,6 +61,7 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rights "Source: Eurostat, Comext. © European Union, 1995-today; reused under Eurostat's copyright notice (CC BY 4.0). Converted to RDF by Linked Eurostat; not a service of Eurostat."@en ;
     dcterms:source <https://ec.europa.eu/eurostat/api/comext/dissemination/sdmx/3.0> ;
+    void:class qb:DataSet, qb:Observation, qb:DataStructureDefinition, skos:ConceptScheme, skos:Concept ;
     void:exampleResource <comext/da/DS-045409#ds> .
 
 <index#search-dataset>

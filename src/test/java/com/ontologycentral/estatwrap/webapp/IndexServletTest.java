@@ -84,6 +84,20 @@ public class IndexServletTest {
         }
     }
 
+    /** The family's rule: the registry finds the statistics wrappers by the classes listed here. */
+    @Test
+    public void everyDatasetListsItsClasses() throws Exception {
+        Model m = parse(IndexServlet.turtle(), ROOT + "index", "TURTLE");
+        String rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#", voidNs = "http://rdfs.org/ns/void#";
+        List<Resource> datasets = m.listSubjectsWithProperty(m.getProperty(rdf + "type"),
+                m.getResource(voidNs + "Dataset")).toList();
+        assertEquals(2, datasets.size());
+        for (Resource d : datasets) {
+            assertTrue(d.toString(), m.contains(d, m.getProperty(voidNs + "class"),
+                    m.getResource("http://purl.org/linked-data/cube#Observation")));
+        }
+    }
+
     @Test
     public void negotiates() {
         assertEquals("ttl", IndexServlet.suffix("/index", null));

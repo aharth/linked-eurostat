@@ -73,15 +73,13 @@ public class Da {
             List<String> hcol = h.getCols();
             List<String> lcol = l.getCols();
 
-            // Periods ascend left to right; keep the newest MAX_COLS. colOffset maps a kept
-            // column back to its position in the raw line (for the status flag).
-            int colOffset = 0;
+            // Periods ascend left to right; keep the newest MAX_COLS.
             if (hcol.size() > MAX_COLS) {
                 if (_colsTotal == 0) {
                     _log.warning(id + ": MAX_COLS limit reached: " + MAX_COLS + " of " + hcol.size());
                 }
                 _colsTotal = hcol.size();
-                colOffset = hcol.size() - MAX_COLS;
+                int colOffset = hcol.size() - MAX_COLS;
                 hcol = hcol.subList(colOffset, hcol.size());
                 lcol = lcol.subList(Math.min(colOffset, lcol.size()), lcol.size());
             }
@@ -121,20 +119,26 @@ public class Da {
                 }
                 out.writeEndElement();
 
-                String val = (String) lcol.get(i).trim();
-                if (!val.equals("")) {
-                    out.writeStartElement("../ds/" + id + "#measure-OBS_VALUE");
-                    if (isNumeric(val)) {
-                        out.writeAttribute("rdf:datatype", "http://www.w3.org/2001/XMLSchema#decimal");
-                    }
-                    out.writeCharacters(val);
+                Cell cell = Cell.parse(lcol.get(i), id);
+                if (cell.value() != null) {
+                    out.writeStartElement("dim:measure-OBS_VALUE");
+                    out.writeAttribute("rdf:datatype", "http://www.w3.org/2001/XMLSchema#decimal");
+                    out.writeCharacters(cell.value());
                     out.writeEndElement();
                 }
-
-                String status = extractStatusFlag(line, i + colOffset);
-                if (status != null && !status.isEmpty()) {
+                if (cell.flag() != null) {
+                    out.writeStartElement("dim:attr-OBS_FLAG");
+                    out.writeAttribute("rdf:resource", getSdmx3IdentifierUri("obs_flag", cell.flag()));
+                    out.writeEndElement();
+                }
+                if (cell.conf() != null) {
+                    out.writeStartElement("dim:attr-CONF_STATUS");
+                    out.writeAttribute("rdf:resource", getSdmx3IdentifierUri("conf_status", cell.conf()));
+                    out.writeEndElement();
+                }
+                for (String note : cell.notes()) {
                     out.writeStartElement("rdfs:comment");
-                    out.writeCharacters(getStatusDescription(status));
+                    out.writeCharacters(note);
                     out.writeEndElement();
                 }
 
@@ -185,15 +189,13 @@ public class Da {
             List<String> hcol = h.getCols();
             List<String> lcol = l.getCols();
 
-            // Periods ascend left to right; keep the newest MAX_COLS. colOffset maps a kept
-            // column back to its position in the raw line (for the status flag).
-            int colOffset = 0;
+            // Periods ascend left to right; keep the newest MAX_COLS.
             if (hcol.size() > MAX_COLS) {
                 if (_colsTotal == 0) {
                     _log.warning(id + ": MAX_COLS limit reached: " + MAX_COLS + " of " + hcol.size());
                 }
                 _colsTotal = hcol.size();
-                colOffset = hcol.size() - MAX_COLS;
+                int colOffset = hcol.size() - MAX_COLS;
                 hcol = hcol.subList(colOffset, hcol.size());
                 lcol = lcol.subList(Math.min(colOffset, lcol.size()), lcol.size());
             }
@@ -240,27 +242,103 @@ public class Da {
                     out.write("<" + getSdmx3IdentifierUri(h.getDim2(), hcol.get(i)) + "> ;\n");
                 }
 
-                String val = (String) lcol.get(i).trim();
-                if (!val.equals("")) {
-                    out.write("    <../ds/" + id + "#measure-OBS_VALUE> ");
-                    if (isNumeric(val)) {
-                        out.write("\"" + escapeString(val) + "\"^^<http://www.w3.org/2001/XMLSchema#decimal>");
-                    } else {
-                        out.write("\"" + escapeString(val) + "\"");
-                    }
-
-                    String status = extractStatusFlag(line, i + colOffset);
-                    if (status != null && !status.isEmpty()) {
-                        out.write(" ;\n");
-                        out.write("    rdfs:comment \"" + escapeString(getStatusDescription(status)) + "\"");
-                    }
-                    out.write(" .\n");
-                } else {
-                    out.write("\n");
+                Cell cell = Cell.parse(lcol.get(i), id);
+                List<String> last = new java.util.ArrayList<>();
+                if (cell.value() != null) {
+                    last.add("<../ds/" + id + "#measure-OBS_VALUE> \"" + cell.value()
+                            + "\"^^<http://www.w3.org/2001/XMLSchema#decimal>");
                 }
-
-                out.write("\n");
+                if (cell.flag() != null) {
+                    last.add("dim:attr-OBS_FLAG <" + getSdmx3IdentifierUri("obs_flag", cell.flag()) + ">");
+                }
+                if (cell.conf() != null) {
+                    last.add("dim:attr-CONF_STATUS <" + getSdmx3IdentifierUri("conf_status", cell.conf()) + ">");
+                }
+                for (String note : cell.notes()) {
+                    last.add("rdfs:comment \"" + escapeString(note) + "\"");
+                }
+                // never empty: a cell without a value has a note
+                out.write("    " + String.join(" ;\n    ", last) + " .\n\n");
             }
+        }
+    }
+
+    /**
+     * One cell of Eurostat's TSV: {@code value flags@confidentiality}, such as {@code 1.8},
+     * {@code -1.0 p}, {@code 12 be}, {@code :} or {@code : b@C}. The flags together are one code
+     * of the code list OBS_FLAG, the letter after the {@code @} one of CONF_STATUS.
+     *
+     * @param value a valid xsd:decimal, or null where there is none: missing is never zero
+     * @param notes in words: the flags, and why there is no value
+     */
+    record Cell(String value, String flag, String conf, List<String> notes) {
+        private static final Logger LOG = Logger.getLogger(Cell.class.getName());
+        private static final java.util.regex.Pattern CODES =
+                java.util.regex.Pattern.compile("([A-Za-z]*)(?:@([A-Za-z]+))?");
+
+        static Cell parse(String raw, String id) {
+            String[] parts = raw.trim().split("\\s+", 2);
+            List<String> notes = new java.util.ArrayList<>();
+            String value = null;
+            if (parts[0].equals(":")) {
+                notes.add(": (not available)");
+            } else {
+                try {
+                    // toPlainString: xsd:decimal has no exponent
+                    value = parts[0].matches("-?[0-9]+(\\.[0-9]+)?") ? parts[0]
+                            : new java.math.BigDecimal(parts[0]).toPlainString();
+                } catch (NumberFormatException e) {
+                    LOG.warning(id + ": not a number: " + raw + " (" + e + ")");
+                    notes.add("No value: Eurostat has \"" + parts[0] + "\", which is not a number.");
+                }
+            }
+            String flag = null;
+            String conf = null;
+            if (parts.length > 1) {
+                java.util.regex.Matcher m = CODES.matcher(parts[1]);
+                if (m.matches()) {
+                    flag = m.group(1).isEmpty() ? null : m.group(1);
+                    conf = m.group(2);
+                    if (flag != null) {
+                        for (char c : flag.toCharArray()) {
+                            notes.add(describeFlag(c));
+                        }
+                    }
+                    if (conf != null) {
+                        notes.add(describeConfidentiality(conf));
+                    }
+                } else {
+                    LOG.warning(id + ": flag not understood: " + raw);
+                    notes.add("Flag not understood: " + parts[1]);
+                }
+            }
+            return new Cell(value, flag, conf, notes);
+        }
+
+        /** The names in Eurostat's code list OBS_FLAG. */
+        private static String describeFlag(char flag) {
+            return switch (flag) {
+                case 'b' -> "b (break in time series)";
+                case 'd' -> "d (definition differs, see metadata)";
+                case 'e' -> "e (estimated)";
+                case 'f' -> "f (forecast)";
+                case 'i' -> "i (value imputed by Eurostat or other receiving agencies)";
+                case 'm' -> "m (missing value; data cannot exist)";
+                case 'n' -> "n (not significant)";
+                case 'p' -> "p (provisional)";
+                case 'u' -> "u (low reliability)";
+                default -> String.valueOf(flag);
+            };
+        }
+
+        /** The names in Eurostat's code list CONF_STATUS. */
+        private static String describeConfidentiality(String code) {
+            return switch (code) {
+                case "C" -> "C (confidential)";
+                case "N" -> "N (not for publication)";
+                case "P" -> "P (information under non-statistical secrecy arrangements)";
+                default -> code;
+            };
         }
     }
 
@@ -275,44 +353,6 @@ public class Da {
         };
 
         return "../cl/" + codeListId + "#code-" + value;
-    }
-
-    private boolean isNumeric(String str) {
-        try {
-            Double.parseDouble(str);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    private String extractStatusFlag(String line, int columnIndex) {
-        String[] parts = line.split("\t");
-        if (parts.length > columnIndex + 1) {
-            String cellValue = parts[columnIndex + 1];
-            if (cellValue.contains(" ")) {
-                String[] valueParts = cellValue.split(" ");
-                if (valueParts.length > 1) {
-                    return valueParts[1].trim();
-                }
-            }
-        }
-        return null;
-    }
-
-    private String getStatusDescription(String flag) {
-        switch (flag) {
-            case "p": return "p (provisional)";
-            case "e": return "e (estimated)";
-            case "b": return "b (break in time series)";
-            case "f": return "f (forecast)";
-            case "s": return "s (Eurostat estimate)";
-            case "c": return "c (confidential)";
-            case "u": return "u (unreliable)";
-            case "n": return "n (not significant)";
-            case "z": return "z (not applicable)";
-            default: return flag;
-        }
     }
 
     /**
