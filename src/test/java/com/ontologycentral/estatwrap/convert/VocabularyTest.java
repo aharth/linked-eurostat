@@ -114,6 +114,17 @@ public class VocabularyTest {
                 new ToC(new ByteArrayInputStream(tree.getBytes("UTF-8")), "UTF-8").convert());
     }
 
+    @Test
+    public void titlesInEveryLanguageAndWhole() throws Exception {
+        String toc = "<nt:tree xmlns:nt='urn:eu.europa.ec.eurostat.navtree'><nt:leaf><nt:title language='en'>"
+                + "Food &amp; drink</nt:title><nt:title language='de'>Essen</nt:title><nt:code>x</nt:code>"
+                + "</nt:leaf></nt:tree>";
+        assertEquals(java.util.Map.of("x", java.util.Map.of("en", "Food & drink", "de", "Essen")),
+                new ToC(new ByteArrayInputStream(toc.getBytes("UTF-8")), "UTF-8").titles());
+        assertEquals(java.util.Map.of("x", "Food & drink"),
+                new ToC(new ByteArrayInputStream(toc.getBytes("UTF-8")), "UTF-8").convert());
+    }
+
     /** /index names refArea and refPeriod; the structures tie their own dimensions to them. */
     @Test
     public void areaAndPeriodAreTiedToTheSharedDimensions() throws Exception {

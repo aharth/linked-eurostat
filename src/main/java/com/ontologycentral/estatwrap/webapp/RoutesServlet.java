@@ -65,6 +65,7 @@ public class RoutesServlet extends HttpServlet {
             Map.entry("codelists", List.of(new About("codelists", List.of(HTML, RDFXML)))),
             Map.entry("feed", List.of(new About("feed", List.of(RDFXML)))),
             Map.entry("index", List.of(new About("index", List.of(TURTLE, RDFXML)))),
+            Map.entry("search", List.of(new About("search", List.of(TURTLE), "q", "offset", "count"))),
             Map.entry("routes", List.of(new About("routes", List.of(JSON, TURTLE)))),
             Map.entry("status", List.of(new About("status", List.of(JSON, "text/plain")))),
             Map.entry("sparql", List.of(new About("sparql", List.of(HTML, "application/sparql-results+json",

@@ -118,6 +118,20 @@ public class RelativeTurtleTest {
         assertFalse(status.getProperty(m.getProperty(qb + "componentRequired")).getBoolean());
     }
 
+    @Test
+    public void structureHasTheTitlesOfTheDataset() throws Exception {
+        var t = templates("ds2rdf.xsl").newTransformer();
+        t.setParameter("title-en", "GDP & main components");
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        new Ds().convert(recorded("datastructure-NAMA_10_GDP.xml"), os, t);
+        Model m = parse(os.toByteArray(), ROOT + "ds/nama_10_gdp", "RDF/XML");
+        var titles = m.listStatements(null, m.getProperty("http://purl.org/dc/terms/title"),
+                (org.apache.jena.rdf.model.RDFNode) null).toList();
+        assertEquals(1, titles.size());
+        assertEquals(ROOT + "da/nama_10_gdp#ds", titles.get(0).getSubject().getURI());
+        assertEquals(m.createLiteral("GDP & main components", "en"), titles.get(0).getObject());
+    }
+
     /** The filters of /da/{id}, for a client that has not loaded the data. */
     @Test
     public void structureHasTheSearchTemplateOfTheDataset() throws Exception {

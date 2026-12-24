@@ -25,6 +25,8 @@ public class Listener implements ServletContextListener {
 
     public static String FACTORY = "f";
     public static String TOC = "t";
+    /** The titles in every language, by dataset code; {@link #TOC} has the English ones. */
+    public static String TITLES = "t.titles";
     /** When the TOC was loaded (epoch millis), absent if it never was. */
     public static String TOC_TIME = "t.time";
     /** Why the TOC failed to load, absent if it did not fail. */
@@ -80,7 +82,7 @@ public class Listener implements ServletContextListener {
 
         // The dataset titles, fetched once at startup. On failure the wrapper runs with an
         // empty map; /status says so (TOC_ERROR) instead of leaving it to be noticed.
-        Map<String, String> map;
+        Map<String, Map<String, String>> titles;
         String tocUrl = "https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/xml";
         try {
             HttpURLConnection conn = HttpClientUtil.createConnection(tocUrl);
@@ -89,15 +91,16 @@ public class Listener implements ServletContextListener {
 
             // Parse XML ToC using existing ToC class
             ToC toc = new ToC(is, "utf-8");
-            map = toc.convert();
+            titles = toc.titles();
             ctx.setAttribute(TOC_TIME, System.currentTimeMillis());
         } catch (IOException | XMLStreamException e) {
             _log.severe("table of contents not loaded, dataset titles missing until restart: " + e);
             e.printStackTrace();
-            map = new HashMap<String, String>();
+            titles = new HashMap<>();
             ctx.setAttribute(TOC_ERROR, e.getClass().getSimpleName() + ": " + e.getMessage());
         }
-        ctx.setAttribute(TOC, map);
+        ctx.setAttribute(TITLES, titles);
+        ctx.setAttribute(TOC, ToC.english(titles));
     }
 
     public void contextDestroyed(ServletContextEvent event) {

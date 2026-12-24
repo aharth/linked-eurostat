@@ -3,6 +3,8 @@ package com.ontologycentral.estatwrap.convert;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Logger;
 import javax.xml.stream.XMLInputFactory;
@@ -19,17 +21,41 @@ public class ToC {
         _in = is;
     }
 
+    /** The English titles by dataset code. */
     public Map<String, String> convert() throws IOException, XMLStreamException {
+        return english(titles());
+    }
+
+    /** The English ones of {@link #titles}; a dataset without one is left out. */
+    public static Map<String, String> english(Map<String, Map<String, String>> titles) {
         Map<String, String> toc = new HashMap<String, String>();
+        titles.forEach((code, byLanguage) -> {
+            if (byLanguage.containsKey("en")) {
+                toc.put(code, byLanguage.get("en"));
+            }
+        });
+        return toc;
+    }
+
+    /** One dataset's titles by language; Eurostat takes codes in any case, the list has lower case. */
+    public static Map<String, String> of(Map<String, Map<String, String>> titles, String id) {
+        return titles == null ? Map.of() : titles.getOrDefault(id.toLowerCase(Locale.ROOT), Map.of());
+    }
+
+    /** By dataset code, then by language (en, fr, de, in the order of the document). */
+    public Map<String, Map<String, String>> titles() throws IOException, XMLStreamException {
+        Map<String, Map<String, String>> toc = new HashMap<>();
 
         XMLInputFactory factory = XMLInputFactory.newInstance();
+        // else a title with an &amp; comes in pieces, of which only the last was kept
+        factory.setProperty(XMLInputFactory.IS_COALESCING, true);
         XMLStreamReader reader = factory.createXMLStreamReader(_in);
 
         String currentCode = null;
-        String currentTitle = null;
+        Map<String, String> currentTitles = new LinkedHashMap<>();
         boolean inCode = false;
         boolean inTitle = false;
-        boolean titleIsEnglish = false;
+        String language = null;
         boolean isLeaf = false;
 
         try {
@@ -43,24 +69,19 @@ public class ToC {
                         if ("leaf".equals(localName) || "branch".equals(localName)) {
                             isLeaf = "leaf".equals(localName);
                             currentCode = null;
-                            currentTitle = null;
+                            currentTitles = new LinkedHashMap<>();
                         } else if ("children".equals(localName)) {
                             // a dataset can have others below it, whose code and title come next
-                            if (isLeaf && currentCode != null && currentTitle != null) {
-                                toc.put(currentCode, currentTitle);
+                            if (isLeaf && currentCode != null && !currentTitles.isEmpty()) {
+                                toc.put(currentCode, currentTitles);
                             }
                             currentCode = null;
-                            currentTitle = null;
+                            currentTitles = new LinkedHashMap<>();
                         } else if ("code".equals(localName)) {
                             inCode = true;
                         } else if ("title".equals(localName)) {
-                            String language = reader.getAttributeValue(null, "language");
-                            if ("en".equals(language)) {
-                                inTitle = true;
-                                titleIsEnglish = true;
-                            } else {
-                                titleIsEnglish = false;
-                            }
+                            language = reader.getAttributeValue(null, "language");
+                            inTitle = language != null;
                         }
                         break;
 
@@ -69,8 +90,8 @@ public class ToC {
                         if (!text.isEmpty()) {
                             if (inCode) {
                                 currentCode = text;
-                            } else if (inTitle && titleIsEnglish) {
-                                currentTitle = text;
+                            } else if (inTitle) {
+                                currentTitles.put(language, text);
                             }
                         }
                         break;
@@ -83,11 +104,11 @@ public class ToC {
                         } else if ("title".equals(endLocalName)) {
                             inTitle = false;
                         } else if ("leaf".equals(endLocalName)) {
-                            if (currentCode != null && currentTitle != null) {
-                                toc.put(currentCode, currentTitle);
+                            if (currentCode != null && !currentTitles.isEmpty()) {
+                                toc.put(currentCode, currentTitles);
                             }
                             currentCode = null;
-                            currentTitle = null;
+                            currentTitles = new LinkedHashMap<>();
                         }
                         break;
                 }

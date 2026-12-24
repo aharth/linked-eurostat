@@ -22,7 +22,7 @@
     rdfs:seeAlso <routes>, <toc.rdf>, <codelists.rdf>, <feed.rdf> ;
     prov:generatedAtTime "${maven.build.timestamp}"^^xsd:dateTime ;
     prov:wasAttributedTo <index#estatwrap> ;
-    hydra:search <index#search-dataset>, <index#search-codelist>, <index#search-comext>,
+    hydra:search <index#search-title>, <index#search-dataset>, <index#search-codelist>, <index#search-comext>,
         <index#search-comext-codelist> .
 
 <index#estatwrap>
@@ -64,17 +64,37 @@
     void:class qb:DataSet, qb:Observation, qb:DataStructureDefinition, skos:ConceptScheme, skos:Concept ;
     void:exampleResource <comext/da/DS-045409#ds> .
 
+<index#search-title>
+    a hydra:IriTemplate ;
+    hydra:template "search{?q,offset,count}" ;
+    hydra:variableRepresentation hydra:BasicRepresentation ;
+    rdfs:comment "Datasets by the words of their title, each with its code, titles and structure. Start here to find what is measured, for example search?q=unemployment+rate. Comext's datasets are not in it."@en ;
+    hydra:mapping
+        [ a hydra:IriTemplateMapping ; hydra:variable "q" ; hydra:required true ;
+            hydra:property hydra:freetextQuery ;
+            rdfs:comment "Words, all of which occur in the title, in English, French or German, or in the code; parts of words count, case and accents do not."@en ;
+            sh:pattern "^.*[^\\s].*$" ; skos:example "unemployment rate" ] ,
+        [ a hydra:IriTemplateMapping ; hydra:variable "offset" ; hydra:required false ;
+            hydra:property hydra:offset ;
+            rdfs:comment "How many datasets to skip."@en ;
+            sh:pattern "^[0-9]{1,9}$" ; skos:example "0" ] ,
+        [ a hydra:IriTemplateMapping ; hydra:variable "count" ; hydra:required false ;
+            hydra:property hydra:limit ;
+            rdfs:comment "How many datasets to list: 20 if not given, at most 100."@en ;
+            sh:pattern "^([1-9][0-9]?|100)$" ; skos:example "20" ] ;
+    hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns hydra:Collection, qb:DataSet ] .
+
 <index#search-dataset>
     a hydra:IriTemplate ;
     hydra:template "da/{id}" ;
     hydra:variableRepresentation hydra:BasicRepresentation ;
-    rdfs:comment "One dataset as an RDF Data Cube, by its Eurostat code; toc.rdf lists the codes. The document has a hydra:search of its own, with that dataset's dimensions as filters."@en ;
+    rdfs:comment "Observations of one dataset as an RDF Data Cube, by its Eurostat code; search?q=... finds the codes by title. Read ds/{id} first: it is short and has the dataset's dimensions, the template with them as filters (hydra:search) and the code list of each. Then filter by them, for example da/tec00115?unit=CLV_PCH_PRE&geo=DE,HU&TIME_PERIOD=ge:2020 (GDP growth of two countries); without filters a dataset can be many megabytes. The code lists name the codes; some are large (cl/geo: 1.5 MB)."@en ;
     hydra:mapping
         [ a hydra:IriTemplateMapping ; hydra:variable "id" ; hydra:required true ;
             hydra:property dcterms:identifier ;
             rdfs:comment "Eurostat dataset code."@en ;
             sh:pattern "^[A-Za-z0-9][A-Za-z0-9_.-]*$" ; skos:example "tag00038" ] ;
-    hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns qb:DataSet ] .
+    hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns qb:DataSet, qb:Observation ] .
 
 <index#search-codelist>
     a hydra:IriTemplate ;

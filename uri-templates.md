@@ -68,6 +68,10 @@ https://ec.europa.eu/eurostat/api/dissemination/
   (`#estatwrap`), the catalog (`#catalog`), its datasets (`#eurostat`, `#comext`) and
   their `hydra:search` templates. Never calls upstream. `/index` negotiates, Turtle by
   default. `/` redirects there (303) when `Accept` prefers RDF to HTML.
+- `/search{?q,offset,count}` - Datasets by the words of their title (en, fr, de) or their code,
+  as Turtle: a paged `hydra:Collection` at `#members`, shortest titles first. Answers from the
+  table of contents read at startup; never calls upstream. 400 for a missing `q` or a
+  parameter it does not know, 503 when the table of contents is not loaded.
 - `/routes`, `/routes.json`, `/routes.ttl` - Every route with its path, media types and
   parameters, read from the servlet mappings. Never calls upstream. JSON by default.
 - `/status`, `/status.json` - What the wrapper has seen of Eurostat per kind of

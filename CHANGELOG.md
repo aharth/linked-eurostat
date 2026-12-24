@@ -1,5 +1,19 @@
 # Changelog
 
+## [2026-12-24] Datasets have their titles; /search finds them
+
+- **New route `/search?q=unemployment`**: the datasets with these words in their English,
+  French or German title, or in their code, as Turtle with code, titles and structure; paged
+  with `offset` and `count`. `/index` describes it (`index#search-title`).
+- `/da/{id}` and `/ds/{id}` give the dataset its `dcterms:title` in English, French and German.
+- Fixed: a title with an `&` could lose what stands before it (`/page`).
+
+## [2026-12-24] /index: da/{id} returns observations
+
+- The template `da/{id}` has `hydra:returns` `qb:Observation` beside `qb:DataSet`, so that a
+  client looking for observations finds it. Its comment says to read `ds/{id}` first and
+  shows a filtered request.
+
 ## [2026-12-23] /da: flags also as SDMX's observation status
 
 - Flagged observations have `sdmx-attribute:obsStatus` with SDMX's published code, by the

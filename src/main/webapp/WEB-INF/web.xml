@@ -115,6 +115,10 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
 		<servlet-class>com.ontologycentral.estatwrap.webapp.IndexServlet</servlet-class>
 	</servlet>
 	<servlet>
+		<servlet-name>search</servlet-name>
+		<servlet-class>com.ontologycentral.estatwrap.webapp.SearchServlet</servlet-class>
+	</servlet>
+	<servlet>
 		<servlet-name>routes</servlet-name>
 		<servlet-class>com.ontologycentral.estatwrap.webapp.RoutesServlet</servlet-class>
 	</servlet>
@@ -217,6 +221,11 @@ xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
 		<url-pattern>/index</url-pattern>
 		<url-pattern>/index.ttl</url-pattern>
 		<url-pattern>/index.rdf</url-pattern>
+	</servlet-mapping>
+	<!-- datasets by the words of their title; answers from memory, never calls Eurostat -->
+	<servlet-mapping>
+		<servlet-name>search</servlet-name>
+		<url-pattern>/search</url-pattern>
 	</servlet-mapping>
 	<!-- lists the mappings in this file; describe a new one in RoutesServlet.ABOUT. Not rate-limited. -->
 	<servlet-mapping>

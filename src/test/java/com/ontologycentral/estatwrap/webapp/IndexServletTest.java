@@ -57,7 +57,7 @@ public class IndexServletTest {
         Model m = parse(IndexServlet.turtle(), ROOT + "index", "TURTLE");
         String hydra = "http://www.w3.org/ns/hydra/core#";
         List<Statement> searches = m.listStatements(null, m.getProperty(hydra + "search"), (RDFNode) null).toList();
-        assertEquals(4, searches.size());
+        assertEquals(5, searches.size());
         for (Statement s : searches) {
             assertEquals(ROOT + "index", s.getSubject().getURI());
             Resource t = s.getResource();
@@ -94,6 +94,19 @@ public class IndexServletTest {
         assertEquals(2, datasets.size());
         for (Resource d : datasets) {
             assertTrue(d.toString(), m.contains(d, m.getProperty(voidNs + "class"),
+                    m.getResource("http://purl.org/linked-data/cube#Observation")));
+        }
+    }
+
+    /** Clients find the lookups for observations by what they return. */
+    @Test
+    public void bothDatabasesReturnObservations() throws Exception {
+        Model m = parse(IndexServlet.turtle(), ROOT + "index", "TURTLE");
+        String hydra = "http://www.w3.org/ns/hydra/core#";
+        for (String search : List.of("search-dataset", "search-comext")) {
+            Resource op = m.getResource(ROOT + "index#" + search)
+                    .getRequiredProperty(m.getProperty(hydra + "operation")).getResource();
+            assertTrue(search, m.contains(op, m.getProperty(hydra + "returns"),
                     m.getResource("http://purl.org/linked-data/cube#Observation")));
         }
     }

@@ -577,15 +577,18 @@ public class Da {
         ch.writeEndDocument();
     }
 
-    public static void convertWithSdmx3IdentifiersToTurtle(OutputStream os, Map<String, String> toc, String id, Reader in)
+    public static void convertWithSdmx3IdentifiersToTurtle(OutputStream os,
+            Map<String, Map<String, String>> titles, String id, Reader in)
             throws IOException {
-        convertWithSdmx3IdentifiersToTurtle(os, toc, id, in, com.ontologycentral.estatwrap.UrlBuilder.buildDataUrl(id));
+        convertWithSdmx3IdentifiersToTurtle(os, titles, id, in, com.ontologycentral.estatwrap.UrlBuilder.buildDataUrl(id));
     }
 
     /**
+     * @param titles the datasets' titles by code and language ({@link ToC#titles}), or null
      * @param upstream the Eurostat URL the data was read from, with any dimension filters
      */
-    public static void convertWithSdmx3IdentifiersToTurtle(OutputStream os, Map<String, String> toc, String id, Reader in,
+    public static void convertWithSdmx3IdentifiersToTurtle(OutputStream os,
+            Map<String, Map<String, String>> titles, String id, Reader in,
             String upstream) throws IOException {
         Writer writer = new OutputStreamWriter(os, "utf-8");
 
@@ -622,6 +625,10 @@ public class Da {
         writer.write("<" + id + "#ds>\n");
         writer.write("    a qb:DataSet ;\n");
         writer.write("    dcterms:identifier \"" + id + "\" ;\n");
+        for (Map.Entry<String, String> t : ToC.of(titles, id).entrySet()) {
+            writer.write("    dcterms:title \"" + t.getValue().replace("\\", "\\\\").replace("\"", "\\\"")
+                    + "\"@" + t.getKey() + " ;\n");
+        }
         writer.write("    rdfs:comment \"Source: Eurostat (https://ec.europa.eu/eurostat) via Linked Eurostat.\" ;\n");
         writer.write("    foaf:page <" + id + "> ;\n");
         writer.write("    foaf:homepage <https://ec.europa.eu/eurostat/web/products-datasets/-/" + id + "> ;\n");

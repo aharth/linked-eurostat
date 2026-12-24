@@ -4,6 +4,7 @@ import com.ontologycentral.estatwrap.HttpClientUtil;
 import com.ontologycentral.estatwrap.UrlBuilder;
 import com.ontologycentral.estatwrap.convert.Ds;
 import com.ontologycentral.estatwrap.convert.RelativeTurtle;
+import com.ontologycentral.estatwrap.convert.ToC;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,8 +17,10 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Map;
 import java.util.logging.Logger;
 import javax.xml.transform.Templates;
+import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
 
 @SuppressWarnings("serial")
@@ -49,6 +52,11 @@ public class DsServlet extends HttpServlet {
 
         try {
             Ds ds = new Ds();
+            Transformer transformer = templates.newTransformer();
+            @SuppressWarnings("unchecked")
+            Map<String, Map<String, String>> titles =
+                    (Map<String, Map<String, String>>) ctx.getAttribute(Listener.TITLES);
+            ToC.of(titles, id).forEach((language, title) -> transformer.setParameter("title-" + language, title));
 
             HttpURLConnection conn = HttpClientUtil.createConnection(urlString);
 
@@ -66,10 +74,10 @@ public class DsServlet extends HttpServlet {
             if (turtle) {
                 // rewritten only once the conversion is complete, so a failure is still a 500
                 ByteArrayOutputStream rdfXml = new ByteArrayOutputStream();
-                ds.convert(in, rdfXml, templates.newTransformer());
+                ds.convert(in, rdfXml, transformer);
                 RelativeTurtle.write(rdfXml.toByteArray(), os);
             } else {
-                ds.convert(in, os, templates.newTransformer());
+                ds.convert(in, os, transformer);
             }
         } catch (TransformerException e) {
             e.printStackTrace();

@@ -88,10 +88,11 @@ public class DaServlet extends HttpServlet {
             // 10 minutes cache
             resp.setHeader("Cache-Control", "max-age=600");
 
-            Map<String, String> toc = (Map<String, String>) ctx.getAttribute(Listener.TOC);
+            Map<String, Map<String, String>> titles =
+                    (Map<String, Map<String, String>>) ctx.getAttribute(Listener.TITLES);
 
             // Convert SDMX 3.0 TSV data to Turtle using SDMX 3.0 identifiers
-            Da.convertWithSdmx3IdentifiersToTurtle(os, toc, id, in, urlString);
+            Da.convertWithSdmx3IdentifiersToTurtle(os, titles, id, in, urlString);
         } catch (IOException e) {
             ServletUtil.sendError(resp, 500, url + ": " + e.getMessage());
             e.printStackTrace();

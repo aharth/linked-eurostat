@@ -19,6 +19,11 @@
 
   <xsl:output method='xml' encoding='utf-8'/>
 
+  <!-- The dataset's titles, which the structure message does not have; empty where unknown -->
+  <xsl:param name="title-en" select="''"/>
+  <xsl:param name="title-fr" select="''"/>
+  <xsl:param name="title-de" select="''"/>
+
   <xsl:variable name="lowercase" select="'abcdefghijklmnopqrstuvwxyz'" />
   <xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'" />
 
@@ -181,6 +186,9 @@
     <xsl:variable name="id" select="translate(@id, $uppercase, $lowercase)"/>
     <xsl:variable name="dims" select="s:DataStructureComponents/s:DimensionList/*[self::s:Dimension or self::s:TimeDimension]"/>
     <qb:DataSet rdf:about="../da/{$id}#ds">
+      <xsl:if test="$title-en != ''"><dcterms:title xml:lang="en"><xsl:value-of select="$title-en"/></dcterms:title></xsl:if>
+      <xsl:if test="$title-fr != ''"><dcterms:title xml:lang="fr"><xsl:value-of select="$title-fr"/></dcterms:title></xsl:if>
+      <xsl:if test="$title-de != ''"><dcterms:title xml:lang="de"><xsl:value-of select="$title-de"/></dcterms:title></xsl:if>
       <qb:structure rdf:resource="#ds"/>
       <hydra:search>
         <hydra:IriTemplate>

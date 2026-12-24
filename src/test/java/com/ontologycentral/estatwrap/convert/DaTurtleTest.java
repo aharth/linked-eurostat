@@ -132,6 +132,20 @@ public class DaTurtleTest {
                 m.getProperty("http://www.w3.org/2000/01/rdf-schema#comment")).toList().toString().contains("Incomplete"));
     }
 
+    @Test
+    public void theDatasetHasItsTitles() throws Exception {
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        Da.convertWithSdmx3IdentifiersToTurtle(os, java.util.Map.of("demo_r_pjanaggr3",
+                java.util.Map.of("en", "Population \"by\" NUTS 3", "de", "Bevölkerung")), "DEMO_R_PJANAGGR3",
+                new StringReader(TSV), UPSTREAM);
+        Model m = parse(os.toString(StandardCharsets.UTF_8), "https://estatwrap.example/da/DEMO_R_PJANAGGR3");
+        Resource ds = m.getResource("https://estatwrap.example/da/DEMO_R_PJANAGGR3#ds");
+        var title = m.getProperty("http://purl.org/dc/terms/title");
+        assertTrue(m.contains(ds, title, m.createLiteral("Population \"by\" NUTS 3", "en")));
+        assertTrue(m.contains(ds, title, m.createLiteral("Bevölkerung", "de")));
+        assertFalse(parse(turtle(), DOC).contains(null, title)); // unknown: none
+    }
+
     /** Cells as Eurostat writes them (nama_10_gdp, sbs_sc_ovw, 2026-12-23). */
     @Test
     public void flagsAreApartFromTheNumber() throws Exception {
