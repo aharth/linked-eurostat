@@ -2,6 +2,7 @@
 # the pattern the statistics wrappers agreed on 2026-12-22. Version and build
 # time are filled in by Maven. Terms are named <index#...>, never <#...>, so that /index and
 # /index.ttl say the same. Served by IndexServlet.
+@prefix as:      <https://www.w3.org/ns/activitystreams#> .
 @prefix dcat:    <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix doap:    <http://usefulinc.com/ns/doap#> .
@@ -22,8 +23,7 @@
     rdfs:seeAlso <routes>, <toc.rdf>, <codelists.rdf>, <feed.rdf> ;
     prov:generatedAtTime "${maven.build.timestamp}"^^xsd:dateTime ;
     prov:wasAttributedTo <index#estatwrap> ;
-    hydra:search <index#search-title>, <index#search-dataset>, <index#search-codelist>, <index#search-comext>,
-        <index#search-comext-codelist> .
+    hydra:search <index#search-dataset>, <index#search-codelist>, <index#search-comext>, <index#search-comext-codelist> .
 
 <index#estatwrap>
     a prov:SoftwareAgent, doap:Project ;
@@ -37,7 +37,8 @@
     rdfs:label "Linked Eurostat"@en ;
     dcterms:title "Linked Eurostat"@en ;
     dcterms:description "Eurostat's statistics: the dissemination database and Comext (EU trade in goods)."@en ;
-    dcat:dataset <index#eurostat>, <index#comext> .
+    dcat:dataset <index#eurostat>, <index#comext> ;
+    hydra:search <index#search-title> .
 
 <index#eurostat>
     a dcat:Dataset, void:Dataset ;
@@ -68,7 +69,7 @@
     a hydra:IriTemplate ;
     hydra:template "search{?q,offset,count}" ;
     hydra:variableRepresentation hydra:BasicRepresentation ;
-    rdfs:comment "Datasets by the words of their title, each with its code, titles and structure. Start here to find what is measured, for example search?q=unemployment+rate. Comext's datasets are not in it."@en ;
+    rdfs:comment "Datasets by the words of their title, shortest title first, each with its code, titles and structure. Start here to find what is measured; the code is in the hit's URI. For example search?q=unemployment+rate finds ds/tps00203#ds, the short document with the dataset's filters, so da/tps00203?unit=PC_ACT&sex=T&geo=HU&TIME_PERIOD=2023 is Hungary's rate in 2023. It matches words, not meaning. Comext's datasets are not in it."@en ;
     hydra:mapping
         [ a hydra:IriTemplateMapping ; hydra:variable "q" ; hydra:required true ;
             hydra:property hydra:freetextQuery ;
@@ -82,7 +83,7 @@
             hydra:property hydra:limit ;
             rdfs:comment "How many datasets to list: 20 if not given, at most 100."@en ;
             sh:pattern "^([1-9][0-9]?|100)$" ; skos:example "20" ] ;
-    hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns hydra:Collection, qb:DataSet ] .
+    hydra:operation [ a hydra:Operation ; hydra:method "GET" ; hydra:returns as:OrderedCollection, hydra:Collection, qb:DataSet, qb:DataStructureDefinition ] .
 
 <index#search-dataset>
     a hydra:IriTemplate ;

@@ -19,8 +19,11 @@ import java.util.regex.Pattern;
 
 /**
  * {@code /search?q=...}: the datasets whose title has all the words, as Turtle, by the family's
- * rules for {@code /search} ({@code q}, {@code offset}, {@code count}; a paged collection at
- * {@code #members}; 400 with a code). Answers from the titles loaded at startup
+ * rules for the catalog's free-text search: the answer itself is an {@code as:OrderedCollection},
+ * its {@code as:orderedItems} an {@code rdf:List} of the hits, best first, each with an
+ * {@code rdfs:label} (app-wunderfacts reads this). A hit is the dataset's structure
+ * ({@code ds/{id}#ds}), short and with the filters, not the data, which can be many megabytes; it
+ * names its dataset. Beside it the paged collection of the datasets at {@code #members}. Parameters {@code q}, {@code offset}, {@code count}; 400 with a code. Answers from the titles loaded at startup
  * ({@link Listener#TITLES}); never calls Eurostat.
  */
 @SuppressWarnings("serial")
@@ -154,7 +157,9 @@ public class SearchServlet extends HttpServlet {
         int end = Math.min(total, query.offset() + query.count());
         List<String> page = found.subList(query.offset(), end);
 
+        String label = lit("Datasets with \"" + query.q() + "\" in the title") + "@en";
         StringBuilder sb = new StringBuilder("""
+                @prefix as: <https://www.w3.org/ns/activitystreams#> .
                 @prefix dcterms: <http://purl.org/dc/terms/> .
                 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
                 @prefix hydra: <http://www.w3.org/ns/hydra/core#> .
@@ -162,16 +167,22 @@ public class SearchServlet extends HttpServlet {
                 @prefix prov: <http://www.w3.org/ns/prov#> .
                 @prefix qb: <http://purl.org/linked-data/cube#> .
                 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+                @prefix void: <http://rdfs.org/ns/void#> .
 
                 <>
+                    a as:OrderedCollection ;
                     foaf:primaryTopic <#members> ;
                     prov:wasAttributedTo <index#estatwrap> ;
-                    prov:wasDerivedFrom <https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/xml> .
-
-                <#members>
-                    a hydra:Collection, ldp:BasicContainer ;
+                    prov:wasDerivedFrom <https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/xml> ;
                 """);
-        sb.append("    rdfs:label ").append(lit("Datasets with \"" + query.q() + "\" in the title")).append("@en ;\n");
+        sb.append("    rdfs:label ").append(label).append(" ;\n");
+        sb.append("    hydra:totalItems ").append(total).append(" ;\n");
+        sb.append("    as:orderedItems (");
+        for (String code : page) {
+            sb.append(" <ds/").append(code).append("#ds>");
+        }
+        sb.append(" ) .\n\n<#members>\n    a hydra:Collection, ldp:BasicContainer ;\n");
+        sb.append("    rdfs:label ").append(label).append(" ;\n");
         sb.append("    rdfs:comment ").append(lit("Every word occurs in the title, in one of the languages English,"
                 + " French and German, or in the dataset code; parts of words count, case and accents do not."
                 + " The shortest titles come first. Titles from Eurostat's table of contents, read "
@@ -198,6 +209,10 @@ public class SearchServlet extends HttpServlet {
                     .append(" .\n");
         }
         for (String code : page) {
+            sb.append("\n<ds/").append(code).append("#ds>\n    a qb:DataStructureDefinition ;\n");
+            titles.get(code).forEach((language, title) ->
+                    sb.append("    rdfs:label ").append(lit(title)).append('@').append(language).append(" ;\n"));
+            sb.append("    void:inDataset <da/").append(code).append("#ds> .\n");
             sb.append("\n<da/").append(code).append("#ds>\n    a qb:DataSet ;\n");
             titles.get(code).forEach((language, title) ->
                     sb.append("    dcterms:title ").append(lit(title)).append('@').append(language).append(" ;\n"));

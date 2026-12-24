@@ -69,7 +69,9 @@ https://ec.europa.eu/eurostat/api/dissemination/
   their `hydra:search` templates. Never calls upstream. `/index` negotiates, Turtle by
   default. `/` redirects there (303) when `Accept` prefers RDF to HTML.
 - `/search{?q,offset,count}` - Datasets by the words of their title (en, fr, de) or their code,
-  as Turtle: a paged `hydra:Collection` at `#members`, shortest titles first. Answers from the
+  as Turtle, shortest titles first: the answer is an `as:OrderedCollection` whose
+  `as:orderedItems` is an `rdf:List` of the hits (`ds/{id}#ds`, with `rdfs:label` and
+  `void:inDataset` `da/{id}#ds`), beside a paged `hydra:Collection` of the datasets at `#members`. Described on `index#catalog`. Answers from the
   table of contents read at startup; never calls upstream. 400 for a missing `q` or a
   parameter it does not know, 503 when the table of contents is not loaded.
 - `/routes`, `/routes.json`, `/routes.ttl` - Every route with its path, media types and

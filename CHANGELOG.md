@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-24] /search answers in the family's form
+
+- The answer itself is an `as:OrderedCollection` whose `as:orderedItems` is an `rdf:List` of the
+  hits, best first, empty where nothing matches; each hit has an `rdfs:label`. App-wunderfacts
+  could not read the answer without them.
+- A hit is the dataset's structure, `ds/{id}#ds`, which is short and has the filters, not the
+  data, which can be many megabytes; `void:inDataset` names the dataset, `da/{id}#ds`.
+- The `hydra:Collection` of the datasets at `#members` is unchanged.
+- `/index`: the search template is on `index#catalog` (was on `index`), and its comment has an
+  example from the words to the figure.
+
 ## [2026-12-24] Datasets have their titles; /search finds them
 
 - **New route `/search?q=unemployment`**: the datasets with these words in their English,

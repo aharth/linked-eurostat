@@ -61,6 +61,30 @@ public class SearchServletTest {
         return m;
     }
 
+    private static List<String> ordered(Model m) {
+        return m.getRequiredProperty(m.getResource(ROOT + "search?q=x"),
+                m.getProperty("https://www.w3.org/ns/activitystreams#orderedItems"))
+                .getList().asJavaList().stream().map(n -> n.asResource().getURI()).toList();
+    }
+
+    /** The family's form, which app-wunderfacts reads: the answer itself is the ranked list. */
+    @Test
+    public void theAnswerIsAnOrderedCollectionOfLabelledHits() throws Exception {
+        Model m = answer(new Query("unemployment", 0, 20));
+        assertTrue(m.contains(m.getResource(ROOT + "search?q=x"),
+                m.getProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type"),
+                m.getResource("https://www.w3.org/ns/activitystreams#OrderedCollection")));
+        assertEquals(List.of(ROOT + "ds/tps00203#ds", ROOT + "ds/une_rt_a#ds"), ordered(m));
+        for (String hit : ordered(m)) {
+            assertTrue(hit, m.contains(m.getResource(hit),
+                    m.getProperty("http://www.w3.org/2000/01/rdf-schema#label")));
+            assertTrue(hit, m.contains(m.getResource(hit), m.getProperty("http://rdfs.org/ns/void#inDataset"),
+                    m.getResource(hit.replace("/ds/", "/da/"))));
+        }
+        assertEquals(List.of(ROOT + "ds/une_rt_a#ds"), ordered(answer(new Query("unemployment", 1, 1))));
+        assertEquals(List.of(), ordered(answer(new Query("nothing has this", 0, 20))));
+    }
+
     @Test
     public void pagesAndNamesTheDatasets() throws Exception {
         Model m = answer(new Query("unemployment", 0, 1));

@@ -59,8 +59,10 @@ public class IndexServletTest {
         List<Statement> searches = m.listStatements(null, m.getProperty(hydra + "search"), (RDFNode) null).toList();
         assertEquals(5, searches.size());
         for (Statement s : searches) {
-            assertEquals(ROOT + "index", s.getSubject().getURI());
             Resource t = s.getResource();
+            // the free-text search is the catalog's, the lookups are the index's
+            assertEquals(ROOT + (t.getURI().endsWith("#search-title") ? "index#catalog" : "index"),
+                    s.getSubject().getURI());
             Set<String> inTemplate = new TreeSet<>();
             Matcher braces = Pattern.compile("\\{\\??([^}]*)\\}")
                     .matcher(t.getRequiredProperty(m.getProperty(hydra + "template")).getString());
