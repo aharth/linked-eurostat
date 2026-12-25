@@ -50,9 +50,9 @@ public class ClServlet extends HttpServlet {
         try {
             Cl cl = new Cl();
 
-            HttpURLConnection conn = HttpClientUtil.createConnection(urlString);
+            HttpURLConnection conn = HttpClientUtil.connect(urlString);
 
-            int responseCode = HttpClientUtil.respond(conn);
+            int responseCode = conn.getResponseCode();
             if (responseCode != 200) {
                 ServletUtil.sendError(resp, responseCode);
                 return;

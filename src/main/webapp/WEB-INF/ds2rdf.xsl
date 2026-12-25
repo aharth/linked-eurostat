@@ -23,6 +23,9 @@
   <xsl:param name="title-en" select="''"/>
   <xsl:param name="title-fr" select="''"/>
   <xsl:param name="title-de" select="''"/>
+  <!-- The codes the dataset uses (UsedCodes.toXml), and which part could not be read: codes, names -->
+  <xsl:param name="used" select="/.."/>
+  <xsl:param name="missing" select="''"/>
 
   <xsl:variable name="lowercase" select="'abcdefghijklmnopqrstuvwxyz'" />
   <xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'" />
@@ -95,6 +98,12 @@
         <rdfs:seeAlso>
           <xsl:attribute name="rdf:resource">../dc/<xsl:value-of select="lower-case(//s:DataStructure/@id)"/></xsl:attribute>
         </rdfs:seeAlso>
+        <xsl:if test="$missing = 'codes'">
+          <rdfs:comment xml:lang="en">The codes and periods this dataset uses could not be read from Eurostat just now, so they are missing here. The code lists have more codes than the dataset uses.</rdfs:comment>
+        </xsl:if>
+        <xsl:if test="$missing = 'names'">
+          <rdfs:comment xml:lang="en">The names of the codes this dataset uses could not be read from Eurostat just now, so the codes are here without them. The code lists have the names.</rdfs:comment>
+        </xsl:if>
         <foaf:topic rdf:resource="#ds"/>
         <prov:wasGeneratedBy rdf:resource="#transformation"/>
         <prov:wasAttributedTo rdf:resource="../index#estatwrap"/>
@@ -106,6 +115,11 @@
         <prov:used>
           <xsl:attribute name="rdf:resource">https://ec.europa.eu/eurostat/api/dissemination/sdmx/3.0/structure/datastructure/ESTAT/<xsl:value-of select="//s:DataStructure/@id"/></xsl:attribute>
         </prov:used>
+        <xsl:if test="$used//dim">
+          <prov:used>
+            <xsl:attribute name="rdf:resource">https://ec.europa.eu/eurostat/api/dissemination/sdmx/3.0/structure/dataconstraint/ESTAT/<xsl:value-of select="//s:DataStructure/@id"/></xsl:attribute>
+          </prov:used>
+        </xsl:if>
         <prov:wasAssociatedWith rdf:resource="../index#estatwrap"/>
         <dcterms:date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime"><xsl:value-of select="current-dateTime()"/></dcterms:date>
       </prov:Activity>
@@ -201,8 +215,10 @@
             <xsl:text>}</xsl:text>
           </hydra:template>
           <hydra:variableRepresentation rdf:resource="http://www.w3.org/ns/hydra/core#BasicRepresentation"/>
-          <rdfs:comment>Observations restricted by dimension codes (skos:Concept in the qb:codeList of each dimension; the code is what follows "#code-"), matched exactly by Eurostat. A comma lists alternatives (geo=DE,HU). TIME_PERIOD also takes ge:, gt:, le:, lt:, and + for a range (ge:2015+le:2020). No prefix matching and no filter on values: Eurostat supports neither.</rdfs:comment>
+          <rdfs:comment>Observations restricted by dimension codes (skos:Concept in the qb:codeList of each dimension; the code is what follows "#code-"), matched exactly by Eurostat. A comma lists alternatives (geo=DE,HU). TIME_PERIOD also takes ge:, gt:, le:, lt:, and + for a range (ge:2015+le:2020). No prefix matching and no filter on values: Eurostat supports neither.<xsl:if test="$used//dim"> Take the codes from sh:in, which has all that this dataset uses; the concepts in this document name them. A code list has more, and Eurostat answers 400 for a code the dataset does not use.</xsl:if></rdfs:comment>
           <xsl:for-each select="$dims">
+            <xsl:variable name="dim" select="@id"/>
+            <xsl:variable name="codes" select="$used//dim[@id = $dim]"/>
             <hydra:mapping>
               <hydra:IriTemplateMapping>
                 <hydra:variable><xsl:value-of select="@id"/></hydra:variable>
@@ -212,9 +228,21 @@
                   <xsl:when test="@id = 'TIME_PERIOD'">
                     <sh:pattern>^((ge|gt|le|lt):)?[0-9]{4}[0-9A-Z-]*([+,]((ge|gt|le|lt):)?[0-9]{4}[0-9A-Z-]*)*$</sh:pattern>
                     <skos:example>ge:2015</skos:example>
+                    <xsl:if test="$codes">
+                      <rdfs:comment xml:lang="en">The dataset has periods from <xsl:value-of select="$codes/@first"/> to <xsl:value-of select="$codes/@last"/>.</rdfs:comment>
+                    </xsl:if>
                   </xsl:when>
                   <xsl:otherwise>
                     <sh:pattern>^[A-Za-z0-9_-]+(,[A-Za-z0-9_-]+)*$</sh:pattern>
+                    <xsl:choose>
+                      <xsl:when test="$codes/code">
+                        <sh:in rdf:nodeID="in-{$dim}-1"/>
+                      </xsl:when>
+                      <xsl:when test="$codes">
+                        <skos:example><xsl:value-of select="$codes/@example"/></skos:example>
+                        <rdfs:comment xml:lang="en">The dataset uses <xsl:value-of select="$codes/@count"/> codes here, too many to list; they are among those of the dimension's qb:codeList.</rdfs:comment>
+                      </xsl:when>
+                    </xsl:choose>
                   </xsl:otherwise>
                 </xsl:choose>
               </hydra:IriTemplateMapping>
@@ -229,6 +257,34 @@
         </hydra:IriTemplate>
       </hydra:search>
     </qb:DataSet>
+    <xsl:for-each select="$dims">
+      <xsl:variable name="dim" select="@id"/>
+      <xsl:variable name="list">
+        <xsl:call-template name="urn-to-cl-uri">
+          <xsl:with-param name="urn" select="s:LocalRepresentation/s:Enumeration"/>
+        </xsl:call-template>
+      </xsl:variable>
+      <!-- the rdf:List of sh:in, and the concepts -->
+      <xsl:for-each select="$used//dim[@id = $dim]/code">
+        <rdf:Description rdf:nodeID="in-{$dim}-{position()}">
+          <rdf:first><xsl:value-of select="@id"/></rdf:first>
+          <xsl:choose>
+            <xsl:when test="position() = last()">
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </xsl:when>
+            <xsl:otherwise>
+              <rdf:rest rdf:nodeID="in-{$dim}-{position() + 1}"/>
+            </xsl:otherwise>
+          </xsl:choose>
+        </rdf:Description>
+        <xsl:if test="@name and $list != ''">
+          <rdf:Description rdf:about="{substring-before($list, '#')}#code-{@id}">
+            <skos:notation><xsl:value-of select="@id"/></skos:notation>
+            <skos:prefLabel xml:lang="en"><xsl:value-of select="@name"/></skos:prefLabel>
+          </rdf:Description>
+        </xsl:if>
+      </xsl:for-each>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- Template for Names -->

@@ -70,9 +70,9 @@ public class DaServlet extends HttpServlet {
         URL url = new URL(urlString);
 
         try {
-            HttpURLConnection conn = HttpClientUtil.createConnection(urlString);
+            HttpURLConnection conn = HttpClientUtil.connect(urlString);
 
-            int responseCode = HttpClientUtil.respond(conn);
+            int responseCode = conn.getResponseCode();
             if (responseCode != 200) {
                 String fault = upstreamFault(conn);
                 _log.warning(urlString + " -> " + responseCode + " " + fault);

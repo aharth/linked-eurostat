@@ -64,10 +64,9 @@ public class CodelistsServlet extends HttpServlet {
         try {
             // Fetch CSV from Eurostat API
             URL inventoryUrl = new URL(CODELISTS_INVENTORY_URL);
-            HttpURLConnection conn = (HttpURLConnection) inventoryUrl.openConnection();
-            conn.setRequestProperty("User-Agent", com.ontologycentral.estatwrap.BuildInfo.getUserAgent());
+            HttpURLConnection conn = com.ontologycentral.estatwrap.HttpClientUtil.connect(inventoryUrl.toString());
 
-            int responseCode = com.ontologycentral.estatwrap.HttpClientUtil.respond(conn);
+            int responseCode = conn.getResponseCode();
             if (responseCode != 200) {
                 _log.log(Level.SEVERE, "Failed to fetch codelists inventory: HTTP {0}", responseCode);
                 ServletUtil.sendError(resp, 502, "Failed to fetch codelists inventory from Eurostat API");

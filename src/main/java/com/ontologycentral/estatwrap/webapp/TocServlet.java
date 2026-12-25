@@ -64,9 +64,9 @@ public class TocServlet extends HttpServlet {
             // Fetch XML from Eurostat API
             String tocUrlString = UrlBuilder.getTocUrl();
             URL tocUrl = new URL(tocUrlString);
-            HttpURLConnection conn = HttpClientUtil.createConnection(tocUrlString);
+            HttpURLConnection conn = HttpClientUtil.connect(tocUrlString);
 
-            int responseCode = HttpClientUtil.respond(conn);
+            int responseCode = conn.getResponseCode();
             if (responseCode != 200) {
                 _log.log(Level.SEVERE, "Failed to fetch TOC XML: HTTP {0}", responseCode);
                 // Pass through the original status code instead of always returning 502

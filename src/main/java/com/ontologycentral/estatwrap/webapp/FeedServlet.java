@@ -43,10 +43,9 @@ public class FeedServlet extends HttpServlet {
         URL url = new URL("https://ec.europa.eu/eurostat/api/dissemination/catalogue/rss/en/statistics-update.rss");
 
         try {
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestProperty("User-Agent", com.ontologycentral.estatwrap.BuildInfo.getUserAgent());
+            HttpURLConnection conn = com.ontologycentral.estatwrap.HttpClientUtil.connect(url.toString());
 
-            int responseCode = com.ontologycentral.estatwrap.HttpClientUtil.respond(conn);
+            int responseCode = conn.getResponseCode();
             if (responseCode != 200) {
                 ServletUtil.sendError(resp, responseCode);
                 return;

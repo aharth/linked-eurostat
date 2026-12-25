@@ -97,8 +97,8 @@ public class ComextServlet extends HttpServlet {
 
     /** The body of a 200 from Comext, else an {@link UpstreamException} with Eurostat's reason. */
     static HttpURLConnection open(String url) throws IOException {
-        HttpURLConnection conn = HttpClientUtil.createConnection(url);
-        int code = HttpClientUtil.respond(conn);
+        HttpURLConnection conn = HttpClientUtil.connect(url);
+        int code = conn.getResponseCode();
         if (code != 200) {
             String fault = DaServlet.upstreamFault(conn);
             // Comext's 400 and 404 are the client's (an unknown code or dataset); anything else

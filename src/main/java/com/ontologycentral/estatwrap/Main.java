@@ -156,9 +156,7 @@ public class Main {
         // Handle data and dictionary processing
         System.out.println(url);
 
-        HttpURLConnection conn = HttpClientUtil.createConnection(url.toString());
-
-        HttpClientUtil.checkResponseCode(conn, "Eurostat API");
+        HttpURLConnection conn = HttpClientUtil.connectOk(url.toString());
 
         InputStream is = HttpClientUtil.getInputStream(conn);
         String encoding = HttpClientUtil.getEncoding(conn, "UTF-8");

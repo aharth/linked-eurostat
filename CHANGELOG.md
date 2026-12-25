@@ -1,5 +1,25 @@
 # Changelog
 
+## [2026-12-24] /ds names the codes a dataset uses
+
+- `/ds/{id}` lists the codes the dataset really has per filter (`sh:in` on the variable, from
+  Eurostat's data constraint), with a `skos:notation` and an English `skos:prefLabel` for each,
+  and the first and last period. Before, a client had only the full code lists (`cl/geo`: 4,292
+  areas, where a dataset has 29) and was refused when it guessed a code the dataset lacks.
+- A dimension with too many codes (regions, cities) has their number and one example; the
+  document stays below 60,000 characters.
+- When Eurostat does not give the codes within 10 seconds, `/ds` is served without them and says so.
+
+## [2026-12-24] Eurostat's passing errors are asked again
+
+- When Eurostat answers 500, the wrapper asks up to twice more, after 0.5 and 1 second, before
+  it passes the error on. Its API fails now and then for requests it answers a moment later.
+  Every failed attempt is logged and counted in `/status`. No other status is asked again.
+- This holds for every request to Eurostat, the table of contents at startup included.
+  `/feed.rdf` and `/codelists` now also have the timeouts the other routes have.
+- Fixed: `dcterms:modified` in `/comext/da` is a valid `xsd:dateTime` (`+01:00`); it was a
+  string with `+0100`.
+
 ## [2026-12-24] /search answers in the family's form
 
 - The answer itself is an `as:OrderedCollection` whose `as:orderedItems` is an `rdf:List` of the

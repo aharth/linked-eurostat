@@ -85,8 +85,7 @@ public class Listener implements ServletContextListener {
         Map<String, Map<String, String>> titles;
         String tocUrl = "https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/xml";
         try {
-            HttpURLConnection conn = HttpClientUtil.createConnection(tocUrl);
-            HttpClientUtil.checkResponseCode(conn, tocUrl);
+            HttpURLConnection conn = HttpClientUtil.connectOk(tocUrl);
             InputStream is = conn.getInputStream();
 
             // Parse XML ToC using existing ToC class

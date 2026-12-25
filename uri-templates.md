@@ -39,7 +39,8 @@ https://ec.europa.eu/eurostat/api/dissemination/
   - RDF/XML, or Turtle when `Accept` ranks `text/turtle` above `application/rdf+xml`
 - `/cs/{id}` - Concept Schemes
   - → `/sdmx/3.0/structure/conceptscheme/ESTAT/{id}`
-- `/ds/{id}` - Data Structure Definitions
+- `/ds/{id}` - Data Structure Definitions, with the codes the dataset uses (`sh:in` per filter,
+  named) as far as they fit; from the data constraint and the dataflow's reduced code lists
   - → `/sdmx/3.0/structure/datastructure/ESTAT/{id}`
   - RDF/XML, or Turtle when `Accept` ranks `text/turtle` above `application/rdf+xml`
 - `/df/{id}` - Data Flows

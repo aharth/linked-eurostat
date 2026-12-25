@@ -91,6 +91,13 @@ public class ComextTest {
     }
 
     @Test
+    public void theUpdateIsAValidDateTime() {
+        assertEquals("\"2026-11-13T11:00:00+01:00\"^^xsd:dateTime", Comext.timestamp("2026-11-13T11:00:00+0100"));
+        assertEquals("\"2026-11-13T11:00:00Z\"^^xsd:dateTime", Comext.timestamp("2026-11-13T11:00:00Z"));
+        assertEquals("\"2026-11\"", Comext.timestamp("2026-11"));
+    }
+
+    @Test
     public void readsTheStructureMessages() throws Exception {
         Dataflow f = flow();
         assertEquals("DS-045409", f.id());

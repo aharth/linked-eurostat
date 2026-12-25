@@ -56,6 +56,16 @@ public final class UrlBuilder {
     }
 
     /**
+     * Builds URL for the code lists of a dataset, reduced by Eurostat to the codes it uses.
+     *
+     * @param id the dataset ID
+     * @return complete API URL
+     */
+    public static String buildUsedCodeListsUrl(String id) {
+        return buildDataflowUrl(id) + "/1.0?references=descendants&detail=referencepartial";
+    }
+
+    /**
      * Builds URL for data observations using SDMX 3.0 API.
      *
      * @param id the dataset ID

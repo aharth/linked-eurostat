@@ -46,9 +46,9 @@ public class CsServlet extends HttpServlet {
         try {
             Cs cs = new Cs();
 
-            HttpURLConnection conn = HttpClientUtil.createConnection(urlString);
+            HttpURLConnection conn = HttpClientUtil.connect(urlString);
 
-            int responseCode = HttpClientUtil.respond(conn);
+            int responseCode = conn.getResponseCode();
             if (responseCode != 200) {
                 ServletUtil.sendError(resp, responseCode);
                 return;

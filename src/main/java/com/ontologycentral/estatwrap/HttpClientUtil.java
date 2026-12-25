@@ -4,12 +4,18 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.logging.Logger;
 import java.util.zip.GZIPInputStream;
 
 /**
  * Shared HTTP client utilities for Eurostat SDMX API access.
  */
 public final class HttpClientUtil {
+
+    private static final Logger LOG = Logger.getLogger(HttpClientUtil.class.getName());
+
+    /** The pauses before asking Eurostat again after a 500, in milliseconds; one retry each. */
+    static final long[] RETRY_PAUSES = {500, 1000};
 
     /**
      * Creates an HTTP connection with standard Eurostat API settings.
@@ -78,7 +84,7 @@ public final class HttpClientUtil {
 
     /**
      * Sends the request and returns the status, recording the outcome in {@link UpstreamHealth}
-     * for {@code /status}. Use instead of {@code getResponseCode()} for every upstream call.
+     * for {@code /status}. {@link #connect} calls it for every request to Eurostat.
      * A failure is an exception (timeout, refused connection), a 5xx or a 429; any other status,
      * a 400 for a bad filter or a 404 for an unknown dataset included, means upstream answered.
      * A failure while streaming the body afterwards is not recorded: it cannot be told apart
@@ -103,6 +109,48 @@ public final class HttpClientUtil {
             UpstreamHealth.success(url);
         }
         return code;
+    }
+
+    /**
+     * Asks Eurostat for {@code url}, up to twice more when it answers 500: its API does so now
+     * and then for a request it answers a moment later (4 of 15 requests on 2026-12-24). Every
+     * failed attempt is logged and recorded ({@link #respond}). No other status and no exception
+     * is retried: a 400 or 404 is the answer, and a timeout has already cost its time.
+     *
+     * @param url the URL to fetch from Eurostat
+     * @return the answered connection, whatever its status; read it with {@code getResponseCode()}
+     * @throws IOException if no response arrived
+     */
+    public static HttpURLConnection connect(String url) throws IOException {
+        for (int attempt = 0; ; attempt++) {
+            HttpURLConnection conn = createConnection(url);
+            if (respond(conn) != HttpURLConnection.HTTP_INTERNAL_ERROR) {
+                return conn;
+            }
+            String failed = "HTTP 500 from " + url + ", attempt " + (attempt + 1) + " of " + (RETRY_PAUSES.length + 1);
+            if (attempt == RETRY_PAUSES.length) {
+                LOG.warning(failed + "; giving up");
+                return conn;
+            }
+            LOG.warning(failed + "; asking again in " + RETRY_PAUSES[attempt] + " ms");
+            try {
+                Thread.sleep(RETRY_PAUSES[attempt]);
+            } catch (InterruptedException e) {
+                LOG.warning("interrupted before asking again: " + e);
+                Thread.currentThread().interrupt();
+                return conn;
+            }
+            conn.disconnect();
+        }
+    }
+
+    /** {@link #connect}, with an exception for any status but 200. */
+    public static HttpURLConnection connectOk(String url) throws IOException {
+        HttpURLConnection conn = connect(url);
+        if (conn.getResponseCode() != 200) {
+            throw new IOException("HTTP " + conn.getResponseCode() + " from " + url + ": " + conn.getResponseMessage());
+        }
+        return conn;
     }
 
     /**

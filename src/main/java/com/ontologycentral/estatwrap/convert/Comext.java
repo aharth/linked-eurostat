@@ -151,6 +151,13 @@ public final class Comext {
         return lang != null && LANG.matcher(lang).matches() ? lit(s) + "@" + lang : lit(s);
     }
 
+    /** Eurostat's timestamp as xsd:dateTime: it writes the zone as +0100, XSD has +01:00. */
+    static String timestamp(String s) {
+        String t = s.replaceFirst("([+-][0-9]{2})([0-9]{2})$", "$1:$2");
+        return t.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+(Z|[+-][0-9]{2}:[0-9]{2})?")
+                ? lit(t) + "^^xsd:dateTime" : lit(s);
+    }
+
     static String time(Instant t) {
         return lit(t.truncatedTo(ChronoUnit.SECONDS).toString()) + "^^xsd:dateTime";
     }
@@ -224,7 +231,7 @@ public final class Comext {
             w.write("    rdfs:label " + lit(e.getValue(), e.getKey()) + " ;\n");
         }
         if (f.updated() != null) {
-            w.write("    dcterms:modified " + lit(f.updated()) + " ;\n");
+            w.write("    dcterms:modified " + timestamp(f.updated()) + " ;\n");
         }
         w.write("    rdfs:comment \"Comext's dataset as the API serves it now: EU trade by the"
                 + " community concept, values in current euros. Eurostat revises past periods;"

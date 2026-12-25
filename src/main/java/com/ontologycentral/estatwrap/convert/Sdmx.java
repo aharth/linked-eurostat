@@ -66,7 +66,7 @@ public final class Sdmx {
     private static final Pattern CODELIST_URN = Pattern.compile("Codelist=[^:]+:([^()]+)\\(([^)]*)\\)");
     private static final Pattern STRUCTURE_URN = Pattern.compile("DataStructure=[^:]+:([^()]+)\\(([^)]*)\\)");
 
-    private static XMLStreamReader reader(InputStream in) throws IOException {
+    static XMLStreamReader reader(InputStream in) throws IOException {
         XMLInputFactory f = XMLInputFactory.newFactory();
         f.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         f.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
@@ -78,7 +78,7 @@ public final class Sdmx {
         }
     }
 
-    private static String lang(XMLStreamReader r) {
+    static String lang(XMLStreamReader r) {
         String l = r.getAttributeValue(XMLConstants.XML_NS_URI, "lang");
         return l == null ? "" : l;
     }
