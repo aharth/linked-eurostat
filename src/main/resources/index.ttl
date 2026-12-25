@@ -89,7 +89,7 @@
     a hydra:IriTemplate ;
     hydra:template "da/{id}" ;
     hydra:variableRepresentation hydra:BasicRepresentation ;
-    rdfs:comment "Observations of one dataset as an RDF Data Cube, by its Eurostat code; search?q=... finds the codes by title. Read ds/{id} first: it is short and has the dataset's dimensions, the template with them as filters (hydra:search) and the code list of each. Then filter by them, for example da/tec00115?unit=CLV_PCH_PRE&geo=DE,HU&TIME_PERIOD=ge:2020 (GDP growth of two countries); without filters a dataset can be many megabytes. The code lists name the codes; some are large (cl/geo: 1.5 MB)."@en ;
+    rdfs:comment "Observations of one dataset as an RDF Data Cube, by its Eurostat code; search?q=... finds the codes by title. Read ds/{id} first: it is short and has the dataset's dimensions, the template with them as filters (hydra:search) and the codes the dataset uses, with their names. Then filter by them, for example da/tec00115?unit=CLV_PCH_PRE&geo=DE,HU&TIME_PERIOD=ge:2020 (GDP growth of two countries); without filters a dataset can be many megabytes. A code list (cl/{id}) is needed only where ds/{id} says that there are too many codes to list, or that they could not be read."@en ;
     hydra:mapping
         [ a hydra:IriTemplateMapping ; hydra:variable "id" ; hydra:required true ;
             hydra:property dcterms:identifier ;

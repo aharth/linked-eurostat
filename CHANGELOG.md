@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-25] /index: the codes are in /ds
+
+- The comment on `da/{id}` says that `ds/{id}` has the codes a dataset uses, with their names, and
+  that a code list is needed only where it does not list them. It still sent readers to `cl/geo`.
+
 ## [2026-12-24] /ds names the codes a dataset uses
 
 - `/ds/{id}` lists the codes the dataset really has per filter (`sh:in` on the variable, from
